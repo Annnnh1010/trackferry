@@ -63,6 +63,12 @@ const tiles: Record<string, TileSpec> = {
     to: '#e0580c',
     glyph: <path d="M14.4 5.7v8.2a2.85 2.85 0 1 1-1.7-2.61V7.3l2.9-.75v1.6l-1.2.31z" />,
   },
+  // 洛雪自定义源：不是一家平台，是包在几平台上的一层，用一个双音符。
+  lx: {
+    from: '#9aa6ff',
+    to: '#4a43c9',
+    glyph: <path d="M16.6 5.6v8.1a2.35 2.35 0 1 1-1.5-2.2V8.4l-4.6 1.05v5.55a2.35 2.35 0 1 1-1.5-2.2V7.15c0-.53.36-.99.88-1.12l5.85-1.34a.78.78 0 0 1 .87.91z" />,
+  },
 };
 
 const brandLogo: Record<string, string> = { navidrome, gonic, airsonic, 'airsonic-advanced': airsonic, funkwhale, subsonic, jellyfin, emby };

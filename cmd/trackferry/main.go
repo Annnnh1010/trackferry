@@ -554,6 +554,7 @@ func serve() error {
 		lx, lxErr := lxsource.Load(ctx, cfg.LXSource, filepath.Join(private, "lx_source.js"), online.PublicClient(), log)
 		if lxErr != nil {
 			log.Warn("音源　洛雪音源没起来，这次只用平台自己的地址", "原因", lxErr)
+			online.NoteLXFailed(lxErr) // 设置页那一行照实说原因，不用翻日志
 		} else {
 			for i, s := range platforms {
 				platforms[i] = online.WrapLX(s, lx)
@@ -563,6 +564,7 @@ func serve() error {
 				covered = append(covered, p.Key)
 			}
 			log.Info("音源　洛雪音源已就绪", "音源", lx.Label(), "平台", strings.Join(covered, "、"))
+			online.NoteLX(lx.Label(), covered)
 		}
 	}
 	sources := online.New(log, client, platforms...)

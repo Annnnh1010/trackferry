@@ -646,6 +646,20 @@ export interface SourceHealth {
   open_until_ms?: number;
 }
 
+/** 洛雪（LX Music）自定义源：不在平台列表里，是包在平台外面的一层取链兜底。 */
+export interface LXStatus {
+  /** 页面上的开关；关掉就不再问脚本，平台只给自己那份地址。 */
+  on: boolean;
+  /** 脚本这次起来了没有。 */
+  ready: boolean;
+  /** 脚本自己报的名字。 */
+  name?: string;
+  /** 脚本认哪些平台：kw、kg、mg、wy… */
+  platforms?: string[];
+  /** 没起来的原因，给页面直接看。 */
+  error?: string;
+}
+
 export interface Intent {
   kind: string;
   title?: string;
@@ -1034,7 +1048,7 @@ export const api = {
   setNativeNote: (id: number, native_note: NativeNote) => request<Command>('PATCH', `/api/commands/${id}`, { native_note }),
   takeoverRuns: (limit = 10) => request<{ runs: TakeoverRun[]; stream_ready: boolean }>('GET', `/api/takeover/runs?limit=${limit}`),
   takeoverTest: (id: string, source: 'tone' | 'library') => request<TakeoverRun>('POST', `/api/devices/${encodeURIComponent(id)}/takeover-test`, { source }),
-  library: () => request<{ library: LibraryStatus; every_minutes: number; sources: SourceHealth[]; quality?: Quality; folder?: MusicFolder; use?: LibrarySources; fill?: FillStatus; ffmpeg?: boolean; server_mp3?: boolean; cast_mp3?: boolean }>('GET', '/api/library'),
+  library: () => request<{ library: LibraryStatus; every_minutes: number; sources: SourceHealth[]; quality?: Quality; folder?: MusicFolder; use?: LibrarySources; fill?: FillStatus; lx?: LXStatus; ffmpeg?: boolean; server_mp3?: boolean; cast_mp3?: boolean }>('GET', '/api/library'),
   setLibrarySource: (which: 'feiniu' | 'folder', on: boolean) => request<{ sources: LibrarySources }>('PUT', '/api/library/sources', { [which]: on }),
   setLibraryOrder: (order: (LibraryKind | 'files')[]) => request<{ sources: LibrarySources }>('PUT', '/api/library/sources', { order }),
   setLibraryServer: (kind: LibraryKind, on: boolean) => request<{ sources: LibrarySources }>('PUT', '/api/library/sources', { server: { kind, on } }),
@@ -1125,6 +1139,7 @@ export const api = {
   setCastMP3: (mp3: boolean) => request<{ cast_mp3: boolean }>('PUT', '/api/library/cast', { mp3 }),
   sources: () => request<{ sources: SourceHealth[] }>('GET', '/api/sources'),
   setSource: (name: string, enabled: boolean) => { sources.turn++; return request<{ sources: SourceHealth[] }>('PATCH', `/api/sources/${name}`, { enabled }).finally(() => { sources.turn++; }); },
+  setLX: (on: boolean) => request<{ lx: LXStatus }>('PATCH', '/api/sources/lx', { on }),
   press: (id: string, action: Press, with_: { volume?: number; mode?: PlayMode; position?: number; run_id?: number } = {}, signal?: AbortSignal) => request<void>('POST', `/api/devices/${encodeURIComponent(id)}/control`, { action, ...with_ }, signal),
   controls: (id: string) => request<Controls>('GET', `/api/devices/${encodeURIComponent(id)}/control`),
   queue: (id: string, from = 0) => request<Queue>('GET', `/api/devices/${encodeURIComponent(id)}/queue?from=${from}`).then((q) => {

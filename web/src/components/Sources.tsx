@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { api, ApiError, type CacheStatus, type FillStatus, type Quality, type SourceHealth } from '../api';
+import { api, ApiError, type CacheStatus, type FillStatus, type LXStatus, type Quality, type SourceHealth } from '../api';
 import { clock } from '../copy';
 import { size } from './Storage';
 import { openSetting, Setting, WavesIcon, type Light } from './Setting';
@@ -7,14 +7,20 @@ import { Netease } from './Netease';
 import { SourceIcon } from './SourceIcon';
 import { ms, stopLabel } from '../route';
 
-
+/** 洛雪脚本认的平台代号，说成人话；一个都不认时只说得含糊些。 */
+const lxPlatform: Record<string, string> = { kw: '酷我', kg: '酷狗', mg: '咪咕', wy: '网易云', tx: 'QQ音乐' };
+const covered = (keys?: string[]) => {
+  const names = (keys ?? []).map((k) => lxPlatform[k] ?? k);
+  return names.length ? names.join('、') : '平台';
+};
 
 export function Sources({ onLight }: { onLight: (l: Light) => void }) {
   const [sources, setSources] = useState<SourceHealth[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [quality, setQuality] = useState<Quality | null>(null);
   const [fill, setFill] = useState<FillStatus | null>(null);
-  const load = useCallback(() => api.library().then((r) => { setSources(r.sources ?? []); setQuality(r.quality ?? null); setFill(r.fill ?? null); }).catch((e) => setError((e as ApiError).message)), []);
+  const [lx, setLX] = useState<LXStatus | null>(null);
+  const load = useCallback(() => api.library().then((r) => { setSources(r.sources ?? []); setQuality(r.quality ?? null); setFill(r.fill ?? null); setLX(r.lx ?? null); }).catch((e) => setError((e as ApiError).message)), []);
   useEffect(() => { load(); }, [load]);
   const set = async (s: SourceHealth, on: boolean) => {
     try {
@@ -46,6 +52,21 @@ export function Sources({ onLight }: { onLight: (l: Light) => void }) {
             </li>
           );
         })}
+        {lx && (lx.ready || lx.error) && ( // 没配 lx_source 时整行都不出现，不给不用它的人添一条
+          <li className={lx.ready && lx.on ? '' : 'off'}>
+            <span className="source-no num" aria-hidden="true" />
+            <SourceIcon name="lx" />
+            <span className="source-state"><b>洛雪音源</b><small>{!lx.ready ? <span className="bad">没起来：{lx.error}</span>
+              : lx.on ? `${lx.name ?? '自定义脚本'}：${covered(lx.platforms)}压着不给的歌，问它要地址`
+                : '关着：只用平台自己给的地址'}</small></span>
+            <span className="source-time num" />
+            <span className="source-rate" />
+            <label className="switch"><input type="checkbox" role="switch" checked={lx.on} disabled={!lx.ready} aria-label="使用洛雪音源" onChange={async (e) => {
+              const on = e.target.checked;
+              try { setLX((await api.setLX(on)).lx); setError(null); } catch (err) { setError((err as ApiError).message); }
+            }} /><span /></label>
+          </li>
+        )}
       </ul>
       {quality && (
         <div className="kept">

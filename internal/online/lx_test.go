@@ -121,3 +121,39 @@ func TestWrapLXKeepsName(t *testing.T) {
 		t.Fatalf("name = %q: a wrapped platform must keep its place and switch", wrapped.Name())
 	}
 }
+
+// 设置页关掉洛雪：脚本一次都不该被问，平台自己的兜底照旧。
+func TestSwitchedOffScriptIsNotAsked(t *testing.T) {
+	defer SetLXOn(true)
+	SetLXOn(false)
+	src := &platformOnly{}
+	lx := &script{offers: true, url: "https://203.0.113.7/a.mp3"}
+	wrapped := WrapLX(src, lx)
+	_, err := wrapped.(interface {
+		ResolveFree(context.Context, Candidate) (string, error)
+	}).ResolveFree(context.Background(), Candidate{Source: "kuwo", ID: "1"})
+	if !errors.Is(err, ErrNoAudio) {
+		t.Fatalf("err = %v, want ErrNoAudio from the platform", err)
+	}
+	if len(lx.asked) != 0 {
+		t.Fatalf("the script was asked %v after being switched off", lx.asked)
+	}
+	if src.free != 1 {
+		t.Fatalf("the platform was asked %d times, want its own attempt once", src.free)
+	}
+}
+
+// 设置页那一行说的事：脚本叫什么、认哪些平台、开关；没起来时带着原因。
+func TestLXStatusSaysWhatThePageShows(t *testing.T) {
+	defer func() { SetLXOn(true); NoteLXFailed(errors.New("没配置")) }()
+	NoteLX("测试音源", []string{"kw", "kg"})
+	SetLXOn(false)
+	st := LX()
+	if !st.Ready || st.Name != "测试音源" || len(st.Platforms) != 2 || st.On || st.Error != "" {
+		t.Fatalf("status = %+v", st)
+	}
+	NoteLXFailed(errors.New("地址返回 404 Not Found"))
+	if st = LX(); st.Ready || st.Error != "地址返回 404 Not Found" || st.Name != "" {
+		t.Fatalf("status after a failure = %+v", st)
+	}
+}

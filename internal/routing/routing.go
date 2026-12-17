@@ -131,9 +131,28 @@ func (r *Router) LoadSettings(ctx context.Context, st *store.Store) {
 			r.Online.SetQuality(online.Quality(v))
 		}
 	}
+	if v, err := st.Setting(ctx, lxSetting); err == nil && v != "" {
+		online.SetLXOn(v == "on")
+	}
 }
 
 const qualitySetting = "online.quality"
+
+// lxSetting is the 洛雪 script layer's switch: off means every platform keeps its own addresses.
+const lxSetting = "lx_source.on"
+
+// SetLX switches the script layer and remembers it; the script stays loaded either way.
+func (r *Router) SetLX(ctx context.Context, st *store.Store, on bool) error {
+	online.SetLXOn(on)
+	v := "off"
+	if on {
+		v = "on"
+	}
+	return st.SetSetting(ctx, lxSetting, v)
+}
+
+// LX is the script layer's state: whether a script loaded, its name, the platforms it covers.
+func (r *Router) LX() online.LXStatus { return online.LX() }
 
 // SetQuality changes the online audio quality and remembers it; false for a value that is not one.
 func (r *Router) SetQuality(ctx context.Context, st *store.Store, q online.Quality) (bool, error) {

@@ -30,7 +30,7 @@ func (s *Server) libraryStatus(w http.ResponseWriter, r *http.Request) {
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"library": s.Library.Status(), "sources": s.Router.Online.Health(),
 		"every_minutes": s.Library.Every(r.Context()), "quality": s.Router.Quality(), "folder": s.folder(),
-		"use": s.Library.Sources(r.Context()), "fill": s.fillStatus(r.Context()),
+		"use": s.Library.Sources(r.Context()), "fill": s.fillStatus(r.Context()), "lx": s.Router.LX(),
 		// ffmpeg is there: every song can be made smaller. Without it only library servers convert their own.
 		"ffmpeg": s.Stream != nil && s.Stream.FFmpeg(), "server_mp3": s.serverMP3(), "cast_mp3": s.castMP3(r.Context())})
 }
@@ -201,6 +201,27 @@ func (s *Server) sourceUpdate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"sources": s.Router.Online.Health()})
+}
+
+// lxUpdate switches the 洛雪 script layer: off means every platform gives only its own
+// addresses, and the script is not asked at all. The script stays loaded, so no restart.
+func (s *Server) lxUpdate(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		On bool `json:"on"`
+	}
+	if !readJSON(w, r, &req) {
+		return
+	}
+	if lx := s.Router.LX(); !lx.Ready {
+		writeError(w, http.StatusConflict, "lx_not_ready", "洛雪音源没起来，先看配置里的 lx_source")
+		return
+	}
+	if err := s.Router.SetLX(r.Context(), s.Store, req.On); err != nil {
+		writeError(w, http.StatusInternalServerError, "internal", err.Error())
+		return
+	}
+	s.Log.Info("音源　洛雪音源开关", "开", req.On)
+	writeJSON(w, http.StatusOK, map[string]any{"lx": s.Router.LX()})
 }
 
 // folder says what the music folder holds: whether it is there, readable and read-only.

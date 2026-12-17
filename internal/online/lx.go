@@ -41,14 +41,20 @@ type lxSource struct {
 // gives a reason, that reason is kept: a restricted song must stay "restricted", not become a
 // platform fault.
 func (s lxSource) ResolveFree(ctx context.Context, c Candidate) (string, error) {
-	u, lxErr := s.lx.URL(ctx, s.Source.Name(), c, QualityOf(ctx))
-	if lxErr == nil && u != "" {
-		// What the script hands back may be a host the platforms' client has never heard of;
-		// it is let through here, or the probe and the playback would both refuse it.
-		if addr, aerr := allowScriptAddress(ctx, u); aerr == nil {
-			return addr, nil
+	var lxErr error
+	// Switched off on the settings page: the script is not asked at all, and the platform's own
+	// attempt below is what the song gets.
+	if LXOn() {
+		var u string
+		u, lxErr = s.lx.URL(ctx, s.Source.Name(), c, QualityOf(ctx))
+		if lxErr == nil && u != "" {
+			// What the script hands back may be a host the platforms' client has never heard of;
+			// it is let through here, or the probe and the playback would both refuse it.
+			if addr, aerr := allowScriptAddress(ctx, u); aerr == nil {
+				return addr, nil
+			}
+			// An unusable address counts as no address: the platform's own attempt still gets a turn.
 		}
-		// An unusable address counts as no address: the platform's own attempt still gets a turn.
 	}
 	if inner, ok := s.Source.(interface {
 		ResolveFree(context.Context, Candidate) (string, error)
@@ -105,4 +111,66 @@ func publicAddress(ip netip.Addr) bool {
 	ip = ip.Unmap()
 	return ip.IsValid() && !ip.IsPrivate() && !ip.IsLoopback() && !ip.IsLinkLocalUnicast() &&
 		!ip.IsUnspecified() && !ip.IsMulticast()
+}
+
+// LXStatus is what the settings page says about the script layer: whether a script loaded, what
+// it calls itself, and which platforms it answers for.
+type LXStatus struct {
+	On        bool     `json:"on"`
+	Ready     bool     `json:"ready"`
+	Name      string   `json:"name,omitempty"`
+	Platforms []string `json:"platforms,omitempty"`
+	Error     string   `json:"error,omitempty"`
+}
+
+// lxState is the switch and the last thing known about the script. It lives at package level, not
+// in the service, because the script is wrapped around the platforms before the service is built.
+var lxState = struct {
+	sync.Mutex
+	on        bool
+	ready     bool
+	name      string
+	platforms []string
+	err       string
+}{on: true}
+
+// NoteLX records a script that loaded, so the settings page can name it.
+func NoteLX(name string, platforms []string) {
+	lxState.Lock()
+	defer lxState.Unlock()
+	lxState.ready, lxState.name, lxState.platforms, lxState.err = true, name, platforms, ""
+}
+
+// NoteLXFailed records why no script is in play: no config, a script that would not load, a
+// platform the script does not cover. A later NoteLX clears it.
+func NoteLXFailed(err error) {
+	lxState.Lock()
+	defer lxState.Unlock()
+	lxState.ready, lxState.name, lxState.platforms, lxState.err = false, "", nil, ""
+	if err != nil {
+		lxState.err = err.Error()
+	}
+}
+
+// SetLXOn switches the script layer. Off leaves every platform with its own addresses only; the
+// script stays loaded, so switching back needs no restart.
+func SetLXOn(on bool) {
+	lxState.Lock()
+	defer lxState.Unlock()
+	lxState.on = on
+}
+
+// LXOn reports whether the script may be asked for an address.
+func LXOn() bool {
+	lxState.Lock()
+	defer lxState.Unlock()
+	return lxState.on
+}
+
+// LX is the script layer's state, for the settings page.
+func LX() LXStatus {
+	lxState.Lock()
+	defer lxState.Unlock()
+	return LXStatus{On: lxState.on, Ready: lxState.ready, Name: lxState.name,
+		Platforms: append([]string(nil), lxState.platforms...), Error: lxState.err}
 }

@@ -506,6 +506,7 @@ func (s *Server) Handler() http.Handler {
 			admin("PUT /api/comments/settings", s.commentsSave)
 		}
 		admin("PUT /api/sources/quality", s.qualityUpdate)
+		admin("PATCH /api/sources/lx", s.lxUpdate) // 洛雪取链那一层，不在平台列表里，另有开关
 		admin("PUT /api/library/fill", s.fillUpdate)
 		member("GET /api/online/lyrics", s.onlineLyrics)
 		member("POST /api/online/prepared", s.onlinePrepared)
