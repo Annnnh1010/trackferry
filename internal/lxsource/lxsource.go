@@ -104,16 +104,18 @@ type timer struct {
 }
 
 // Load reads the script (a local file path or an http(s) address), starts it and waits for the
-// inited event. cachePath, when not empty, keeps the last fetched copy to fall back on.
+// inited event. cachePath, when not empty, keeps the last fetched copy to fall back on. client
+// is what the script's own lx.request calls go through: it should reach the public internet and
+// nothing else (online.PublicClient).
 func Load(ctx context.Context, spec, cachePath string, client *http.Client, log *slog.Logger) (*Runtime, error) {
 	spec = strings.TrimSpace(spec)
 	if spec == "" {
 		return nil, errors.New("没有配置洛雪音源脚本")
 	}
 	if client == nil {
-		client = online.Client()
+		client = online.PublicClient()
 	}
-	raw, info, err := read(ctx, spec, cachePath, client)
+	raw, info, err := read(ctx, spec, cachePath)
 	if err != nil {
 		return nil, err
 	}

@@ -548,9 +548,10 @@ func serve() error {
 	}
 	go netease.Run(ctx)
 	// 洛雪（LX Music）自定义源：只负责把平台压着的歌换成可播地址，搜索仍由平台自己做。
+	// 脚本自己的请求走 PublicClient：音乐接口在公网上，域名事先不知道，但内网一律不许进。
 	platforms := []online.Source{&online.Kuwo{Client: client}, &online.Kugou{Client: client}, &online.Migu{Client: client}, netease}
 	if cfg.LXSource != "" {
-		lx, lxErr := lxsource.Load(ctx, cfg.LXSource, filepath.Join(private, "lx_source.js"), client, log)
+		lx, lxErr := lxsource.Load(ctx, cfg.LXSource, filepath.Join(private, "lx_source.js"), online.PublicClient(), log)
 		if lxErr != nil {
 			log.Warn("音源　洛雪音源没起来，这次只用平台自己的地址", "原因", lxErr)
 		} else {

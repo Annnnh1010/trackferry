@@ -3,6 +3,7 @@ package online
 import (
 	"context"
 	"errors"
+	"net/url"
 	"testing"
 )
 
@@ -45,7 +46,8 @@ func TestWrapLXLeavesUncoveredPlatformsAlone(t *testing.T) {
 
 func TestWrapLXAsksTheScriptFirst(t *testing.T) {
 	src := &platformOnly{}
-	lx := &script{offers: true, url: "https://example.test/a.mp3"}
+	// 公网地址字面量：脚本交回的地址要能进平台客户端的允许列表，见 allowScriptAddress。
+	lx := &script{offers: true, url: "https://203.0.113.7/a.mp3"}
 	wrapped := WrapLX(src, lx)
 	u, err := wrapped.(interface {
 		ResolveFree(context.Context, Candidate) (string, error)
@@ -53,7 +55,7 @@ func TestWrapLXAsksTheScriptFirst(t *testing.T) {
 	if err != nil {
 		t.Fatalf("ResolveFree: %v", err)
 	}
-	if u != "https://example.test/a.mp3" {
+	if u != "https://203.0.113.7/a.mp3" {
 		t.Fatalf("address = %q", u)
 	}
 	if len(lx.asked) != 1 || lx.asked[0] != "kuwo" {
@@ -61,6 +63,40 @@ func TestWrapLXAsksTheScriptFirst(t *testing.T) {
 	}
 	if src.free != 0 {
 		t.Fatal("the platform's own free attempt should not be asked when the script answered")
+	}
+}
+
+// A script's answer on a host the platforms never heard of is let through, once.
+func TestScriptAddressIsAllowed(t *testing.T) {
+	const u = "https://203.0.113.9/b.mp3"
+	if _, err := allowScriptAddress(context.Background(), u); err != nil {
+		t.Fatalf("allowScriptAddress: %v", err)
+	}
+	parsed, _ := url.Parse(u)
+	if !allowed(parsed) {
+		t.Fatal("the platforms' client still cannot reach the script's answer")
+	}
+	ForgetServer(HostPort(parsed)) // leave the allowlist as it was found
+}
+
+// A script must not be able to make the server fetch the LAN.
+func TestScriptAddressRefusesTheLan(t *testing.T) {
+	for _, u := range []string{"http://192.168.1.9/a.mp3", "http://127.0.0.1/a.mp3", "http://10.0.0.2:8080/a.mp3"} {
+		if _, err := allowScriptAddress(context.Background(), u); err == nil {
+			t.Fatalf("%s was let through", u)
+		}
+		parsed, _ := url.Parse(u)
+		if allowed(parsed) {
+			t.Fatalf("%s got into the allowlist", u)
+		}
+	}
+}
+
+func TestScriptAddressRefusesWhatIsNotAnAddress(t *testing.T) {
+	for _, u := range []string{"", "not a url", "file:///etc/passwd", "ftp://example.test/a.mp3"} {
+		if _, err := allowScriptAddress(context.Background(), u); err == nil {
+			t.Fatalf("%q was let through", u)
+		}
 	}
 }
 

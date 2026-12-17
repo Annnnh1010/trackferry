@@ -11,15 +11,20 @@ import (
 	"time"
 )
 
+// fetchClient gets the script itself. It is not the client scripts use for lx.request: a script
+// is the user's own file and may sit on an address of their own, LAN included, while what a
+// script asks for is a music API out on the internet.
+var fetchClient = &http.Client{Timeout: 20 * time.Second}
+
 // read gets the script text: a local file, or an address fetched now (keeping a copy for the
 // next start when the network is out).
-func read(ctx context.Context, spec, cachePath string, client *http.Client) (string, Info, error) {
+func read(ctx context.Context, spec, cachePath string) (string, Info, error) {
 	var (
 		raw []byte
 		err error
 	)
 	if isAddress(spec) {
-		raw, err = fetch(ctx, spec, client)
+		raw, err = fetch(ctx, spec)
 		if err != nil {
 			cached, cerr := os.ReadFile(cachePath)
 			if cerr != nil || len(cached) == 0 {
@@ -60,7 +65,7 @@ func readFile(path string) ([]byte, error) {
 	return io.ReadAll(io.LimitReader(f, maxScript+1))
 }
 
-func fetch(ctx context.Context, address string, client *http.Client) ([]byte, error) {
+func fetch(ctx context.Context, address string) ([]byte, error) {
 	if ctx == nil {
 		ctx = context.Background()
 	}
@@ -71,7 +76,7 @@ func fetch(ctx context.Context, address string, client *http.Client) ([]byte, er
 		return nil, err
 	}
 	req.Header.Set("User-Agent", "trackferry")
-	resp, err := client.Do(req)
+	resp, err := fetchClient.Do(req)
 	if err != nil {
 		return nil, err
 	}
