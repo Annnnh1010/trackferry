@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- 这里只能按域名放行，写不了 192.168.0.0/16 这样的网段，所以全局放开；
+         明文只许局域网、公网必须 HTTPS 的限制由 network/ServerGate.kt 执行。 -->
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

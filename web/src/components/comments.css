@@ -1,0 +1,83 @@
+/* 歌曲热评：从水面浮起的气泡，点开是抽屉 */
+
+/* 气泡只在封面那一列升起，不压歌词 */
+.bubbles { position: absolute; z-index: 3; left: calc(var(--gut) + 2vw - 14px); width: calc(var(--raft) + 4vw); top: 84px; height: calc(var(--shore) + 16svh - 84px); pointer-events: none; }
+.bub-track { position: absolute; left: var(--x); top: 0; bottom: 0; max-width: calc(100% - var(--x)); display: flex; align-items: flex-end; animation: bub-rise var(--life) cubic-bezier(.3, .1, .5, 1) forwards; will-change: transform, opacity; }
+@keyframes bub-rise {
+  0% { transform: translateY(6%); opacity: 0; }
+  9% { opacity: 1; }
+  72% { opacity: .92; }
+  100% { transform: translateY(-74%); opacity: 0; }
+}
+.bub { pointer-events: auto; position: relative; max-width: min(300px, 100%); padding: 10px 14px 9px; border-radius: 18px 18px 18px 6px; cursor: pointer; outline: none;
+  color: rgb(var(--ink-rgb) / .9); background: var(--bub-bg);
+  -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5);
+  box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / .1), inset 0 1px 0 rgb(var(--rim-rgb) / .14), 0 10px 28px rgb(var(--shadow-rgb) / .28);
+  animation: bub-wobble 5.5s ease-in-out infinite alternate; transition: background .35s var(--out), color .35s, box-shadow .35s, opacity .35s, filter .35s, transform .45s var(--out); -webkit-tap-highlight-color: transparent; }
+.bub-track:nth-child(2n) .bub { animation-duration: 6.5s; animation-delay: -2s; }
+@keyframes bub-wobble { from { translate: -3px 0; } to { translate: 3px 0; } }
+.bub p { margin: 0; font-size: 14px; line-height: 1.55; letter-spacing: .01em; white-space: pre-line; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; text-shadow: 0 1px 8px rgb(var(--shadow-rgb) / .3); }
+.bub-by { display: flex; align-items: center; gap: 8px; margin-top: 5px; min-width: 0; font-size: 11.5px; color: rgb(var(--ink-rgb) / .5); }
+.bub-by b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.bub:focus-visible { box-shadow: inset 0 0 0 1.5px rgb(var(--ink-rgb) / .6), 0 10px 28px rgb(var(--shadow-rgb) / .28); }
+@media (hover: hover) { .bub:hover { background: var(--bub-hover); } }
+
+/* 停：鼠标在气泡区、点开了一条、暂停播放、页面在后台 */
+.bubbles.still .bub-track, .bubbles.still .bub { animation-play-state: paused; }
+
+/* 点开的那条：暖白底深色字，浮到最前，全文展开；其余退后 */
+.bub.lit { z-index: 2; max-width: min(360px, calc(100vw - 32px)); cursor: default; color: var(--bub-lit-ink); background: var(--bub-lit-bg);
+  box-shadow: 0 0 0 1px rgb(var(--ink-rgb) / .5), 0 18px 48px rgb(var(--shadow-rgb) / .42), 0 0 64px rgb(var(--stone-rgb) / .22); transform: translateY(-6px) scale(1.03); }
+.bub.lit p { -webkit-line-clamp: unset; display: block; max-height: 46svh; overflow-y: auto; font-size: 15px; line-height: 1.7; text-shadow: none; overscroll-behavior: contain; }
+.bub.lit .bub-by { color: var(--bub-lit-ink2); } .bub.lit .bub-by b { color: var(--bub-lit-ink); }
+.bub-track:has(.lit) { z-index: 2; opacity: 1 !important; } /* 停在半透明处也要看得清 */
+.has-lit .bub:not(.lit) { opacity: .28; filter: blur(1.5px); }
+.bub-all { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; min-height: 30px; padding: 0 13px; border: 0; border-radius: 99px; background: var(--solid); color: var(--ink); font-size: 12.5px; letter-spacing: .04em; cursor: pointer; transition: background .2s; }
+.bub-all .num { opacity: .6; } @media (hover: hover) { .bub-all:hover { background: var(--elevated-3); } }
+
+/* 底栏的热评开关 */
+.foot-talk.on { color: var(--ink); background: rgb(var(--ink-rgb) / .12); }
+
+@media (max-width: 760px) {
+  /* 手机：只在靠右一侧升起，字小、底色更实，透过模糊还能看到下面的歌词 */
+  .bubbles { height: auto; left: var(--gut); right: var(--gut); width: auto; top: calc(env(safe-area-inset-top) + 150px); bottom: calc(env(safe-area-inset-bottom) + 300px); }
+  .bub-track { left: calc(38% + var(--x) * .3); max-width: calc(62% - var(--x) * .3); }
+  .bub { max-width: 100%; padding: 8px 12px 7px; background: var(--bub-mobile-bg); }
+  .bub p { font-size: 13px; -webkit-line-clamp: 2; }
+  /* 点开的那条横着铺满，不跟着外层被挤窄 */
+  .bub-track:has(.lit) { left: 0; right: 0; max-width: 100%; }
+  .bub.lit { width: 100%; max-width: 100%; transform: translateY(-6px); }
+}
+@media (prefers-reduced-motion: reduce) { .bub { animation: none; } @keyframes bub-rise { 0% { opacity: 0; } 15%, 80% { opacity: 1; } 100% { opacity: 0; } } }
+
+.talk-likes { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; } .talk-likes svg { color: var(--heart); }
+
+/* 抽屉：宽屏靠右，手机从底部上来 */
+.talk-sheet .sheet-in { height: 100%; }
+.talk-sheet .sheet-body { flex: 1 1 auto; min-height: 0; overflow: hidden; display: flex; flex-direction: column; padding: 0; }
+.talk-sheet-in { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: 0 24px; }
+.talk-song, .talk-src { flex: none; }
+.talk-song { display: flex; align-items: baseline; gap: 10px; min-width: 0; } .talk-song b { flex: none; max-width: 70%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; font-weight: 600; } .talk-song span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: var(--ink2); }
+.talk-src { margin-top: 3px; font-size: 12px; color: var(--ink3); }
+.said-tabs { flex: none; margin: 14px 0 4px; }
+.said-scroll { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: 0 -24px; padding: 0 24px; -webkit-mask: linear-gradient(transparent, #000 16px); mask: linear-gradient(transparent, #000 16px); }
+@media (max-width: 760px) { .said-scroll { margin: 0 -20px; padding: 0 20px; } }
+.said-list { margin: 0; padding: 0; list-style: none; }
+li.said { padding: 17px 0 16px; border-bottom: 1px solid rgb(var(--ink-rgb) / .075); animation: fade .45s both; scroll-margin: 70px 0 24px; }
+.said:last-child { border-bottom: 0; }
+.said header { display: flex; align-items: center; gap: 10px; min-width: 0; margin-bottom: 7px; font-size: 12.5px; color: var(--ink3); }
+.said header b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink2); font-weight: 500; }
+.said header .talk-likes { margin-left: auto; }
+.said p { margin: 0; font-size: 15.5px; line-height: 1.76; letter-spacing: .01em; white-space: pre-line; overflow-wrap: anywhere; text-wrap: pretty; color: var(--ink); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; }
+.said.open p { display: block; -webkit-line-clamp: unset; }
+.said-fold { margin-top: 6px; padding: 4px 0; border: 0; background: none; color: var(--ink2); font-size: 13px; letter-spacing: .04em; }
+@media (hover: hover) { .said-fold:hover { color: var(--ink); } }
+.talk-end { display: grid; place-items: center; min-height: 72px; font-size: 12.5px; color: var(--ink3); }
+
+@media (min-width: 761px) {
+  .sheet.talk-sheet { inset: 12px 12px 12px auto; margin: 0; width: min(440px, calc(100vw - 24px)); height: auto; max-height: none; border-radius: 28px; }
+  .sheet.talk-sheet[open] { animation: talk-drawer .55s var(--out); }
+  .sheet.talk-sheet::backdrop { background: rgb(var(--shadow-rgb) / .18); }
+}
+@keyframes talk-drawer { from { opacity: 0; transform: translateX(48px); } }
+@media (max-width: 760px) { .sheet.talk-sheet { height: 80svh; } .talk-sheet-in { padding: 0 20px; } .said p { font-size: 15px; } }

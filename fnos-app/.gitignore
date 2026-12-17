@@ -1,0 +1,3 @@
+# 程序是构建产物，不进仓库：build.sh 每次跟着 VERSION 现编，产物在仓库根的 dist/。
+app/server/
+*.fpk

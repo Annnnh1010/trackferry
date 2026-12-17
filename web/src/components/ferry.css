@@ -1,0 +1,243 @@
+/* 推送摆渡与深海蓄流微动效：克制融于原厂玻璃质感，零冗余弹窗，全程 GPU transform/opacity */
+
+/* 非弹窗场景（曲库/搜索直接推歌）的底部轻浮标：绝不遮挡顶部 Logo，贴合原厂浮标位置 */
+.ferry-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 86px);
+  transform: translateX(-50%);
+  z-index: 60;
+  max-width: min(340px, calc(100vw - 32px));
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 16px 9px 13px;
+  border: 1px solid rgb(var(--ink-rgb) / .12);
+  border-radius: 999px;
+  background: var(--panel);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  box-shadow: 0 10px 28px rgb(var(--shadow-rgb) / .36), inset 0 1px 0 rgb(var(--rim-rgb) / .1);
+  color: var(--ink);
+  font-size: 13.5px;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  animation: ferry-rise .24s cubic-bezier(.22, 1, .36, 1) both;
+}
+.ferry-toast.ferry-done { border-color: rgb(var(--stone-rgb) / .34); }
+.ferry-toast.ferry-error { border-color: rgb(var(--bad-rgb) / .36); }
+@keyframes ferry-rise {
+  from { opacity: 0; transform: translate(-50%, 10px) scale(.97); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
+.ferry-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--stone);
+  box-shadow: 0 0 8px rgb(var(--stone-rgb) / .55);
+  animation: wait-dot-pulse 1.3s ease-in-out infinite;
+}
+.ferry-error .ferry-dot {
+  background: var(--bad);
+  box-shadow: 0 0 8px rgb(var(--bad-rgb) / .5);
+  animation: none;
+}
+.ferry-check-ic {
+  flex: none;
+  color: var(--stone);
+}
+.ferry-check {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: ferry-check-draw .28s cubic-bezier(.22, 1, .36, 1) forwards;
+}
+@keyframes ferry-check-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+/* 切换输出弹窗：就地在该目标设备行上泛起玻璃水光掠影 + 图标水波扩散 */
+.picks button.handoff-active {
+  position: relative;
+  overflow: hidden;
+  background: rgb(var(--stone-rgb) / .1);
+  color: var(--ink);
+}
+.picks button.handoff-active::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 22%, rgb(var(--teal-rgb) / .14) 44%, rgb(var(--stone-rgb) / .18) 54%, transparent 76%);
+  transform: translateX(-100%);
+  animation: glass-sheen 1.55s cubic-bezier(.3, .7, .3, 1) infinite;
+  pointer-events: none;
+}
+.picks button.handoff-done {
+  background: rgb(var(--stone-rgb) / .14);
+}
+.picks button.handoff-done::before {
+  animation: none;
+  opacity: 0;
+}
+.picks button.handoff-active > i {
+  position: relative;
+  color: var(--stone);
+}
+.picks button.handoff-active:not(.handoff-done) > i::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  border: 1.5px solid rgb(var(--stone-rgb) / .55);
+  animation: handoff-ripple 1.5s cubic-bezier(.16, 1, .3, 1) infinite;
+  pointer-events: none;
+}
+.picks button.handoff-active b { color: var(--stone); }
+.picks button.handoff-active small { color: var(--ink2); }
+.handoff-check {
+  flex: none;
+  color: var(--stone);
+  margin-right: 4px;
+}
+
+@keyframes glass-sheen {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(130%); }
+}
+@keyframes handoff-ripple {
+  0% { transform: scale(.72); opacity: .75; }
+  100% { transform: scale(1.42); opacity: 0; }
+}
+
+/* 播放主按钮：TrackFerry 专属「液态水光环 + 柔光弥散 + 细水波纹」 */
+.ctl.ctl-main { position: relative; overflow: visible; }
+.ctl.ctl-main.is-waiting > svg {
+  animation: ctl-icon-breathe 2s ease-in-out infinite;
+}
+.ctl-halo {
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  pointer-events: none;
+}
+/* 1) 主体液态光弧：渐隐长尾 → 冰青 → 琥珀金 → 暖白光头，零平切硬边 */
+.ctl-halo::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 150deg,
+    rgb(var(--teal-rgb) / .24) 220deg,
+    rgb(var(--teal-rgb) / .78) 285deg,
+    var(--stone) 336deg,
+    var(--stone-soft) 354deg,
+    transparent 360deg
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.6px), #000 calc(100% - 2px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2.6px), #000 calc(100% - 2px));
+  animation: spin 1.35s cubic-bezier(.42, .12, .58, .88) infinite;
+}
+/* 2) 同色弥散光晕 + 细水波脉冲 */
+.ctl-halo::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 210deg,
+    rgb(var(--teal-rgb) / .35) 295deg,
+    rgb(var(--stone-rgb) / .62) 348deg,
+    transparent 360deg
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 2px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 2px));
+  filter: blur(5px);
+  opacity: .85;
+  animation: spin 1.35s cubic-bezier(.42, .12, .58, .88) infinite;
+}
+.ctl.ctl-main.is-waiting::after {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  border: 1px solid rgb(var(--teal-rgb) / .38);
+  pointer-events: none;
+  animation: ctl-water-pulse 2.2s cubic-bezier(.16, 1, .3, 1) infinite;
+}
+@keyframes ctl-icon-breathe {
+  0%, 100% { opacity: .82; transform: scale(1); }
+  50% { opacity: .48; transform: scale(.94); }
+}
+@keyframes ctl-water-pulse {
+  0% { transform: scale(.96); opacity: .55; }
+  100% { transform: scale(1.42); opacity: 0; }
+}
+
+/* 进度条：水下微光柔和掠过（低饱和，不刺眼） */
+.swim.is-waiting > div { overflow: visible; }
+.swim-shimmer {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+}
+.swim-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 38%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, transparent, rgb(var(--teal-rgb) / .42) 45%, rgb(var(--stone-rgb) / .52) 72%, transparent);
+  animation: glass-sheen-bar 1.75s cubic-bezier(.3, .7, .3, 1) infinite;
+}
+@keyframes glass-sheen-bar {
+  0% { transform: translateX(-120%); }
+  100% { transform: translateX(360%); }
+}
+
+/* NowBar 迷你条：玻璃表面柔光掠影，不画生硬边线 */
+.nowbar { overflow: hidden; }
+.nowbar.is-waiting::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 26%, rgb(var(--teal-rgb) / .11) 46%, rgb(var(--stone-rgb) / .14) 56%, transparent 74%);
+  transform: translateX(-110%);
+  animation: glass-sheen 1.8s cubic-bezier(.3, .7, .3, 1) infinite;
+  pointer-events: none;
+}
+
+@keyframes wait-dot-pulse {
+  0%, 100% { opacity: .35; transform: scale(.85); }
+  50% { opacity: 1; transform: scale(1.1); }
+}
+
+@media (min-width: 761px) {
+  .ferry-toast { bottom: 32px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ferry-toast,
+  .ferry-dot,
+  .ferry-check,
+  .picks button.handoff-active::before,
+  .picks button.handoff-active > i::after,
+  .ctl-halo::before,
+  .ctl-halo::after,
+  .ctl.ctl-main.is-waiting > svg,
+  .ctl.ctl-main.is-waiting::after,
+  .swim-shimmer::after,
+  .nowbar.is-waiting::after {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,57 @@
+name: Native contracts
+on:
+  pull_request:
+  merge_group:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  contract:
+    name: Shared client contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 8.0.x
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - run: bash scripts/check-native.sh
+      - run: python3 design/parity/check_generated.py && python3 design/parity/check_list_rules.py && node design/parity/literals.mjs
+      - run: cd android-native && ./gradlew testDebugUnitTest
+      - run: cd android-tv && ./gradlew testDebugUnitTest
+      - run: cd web && npm ci --no-audit --no-fund && npm test && npm run build
+      - run: cd web && npx playwright install --with-deps chromium
+      - run: node design/parity/local-player/check.mjs interactions
+      - run: go vet ./... && go test -race ./...
+  windows:
+    name: Windows native contract
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 8.0.x
+      - run: cargo build --locked --release --manifest-path native-core/Cargo.toml -p tf-core -p tf-audio-desktop
+      - run: dotnet run --project windows-native/contract -c Release -- native-core/target/release/tf_core.dll native-core/testdata
+      - run: dotnet test windows-native/tests/TrackFerry.Desktop.Tests
+      - run: dotnet publish windows-native/src/TrackFerry.Desktop -c Release -r win-x64 --self-contained true

@@ -1,0 +1,9 @@
+# 构建产物与本机路径，不进仓库。
+app/build/
+build/
+.gradle/
+local.properties
+*.apk
+*.aab
+*.jks
+*.keystore

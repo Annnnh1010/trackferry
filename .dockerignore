@@ -1,0 +1,19 @@
+*
+!go.mod
+!go.sum
+!VERSION
+# 发版镜像只用这几个文件；dist/ 里其余的历史产物不进构建上下文
+!dist/ca-certificates.crt
+!dist/amd64/trackferry
+!dist/arm64/trackferry
+!dist/arm/trackferry
+!dist/run/
+!cmd/
+!internal/
+!funding/
+!web/
+web/node_modules
+web/dist
+internal/webui/dist/*
+!internal/webui/dist/.gitkeep
+**/._*

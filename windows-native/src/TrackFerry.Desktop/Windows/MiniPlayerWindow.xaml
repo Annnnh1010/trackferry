@@ -1,0 +1,196 @@
+<Window
+    x:Class="TrackFerry.Desktop.Windows.MiniPlayerWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:TrackFerry.Desktop.Controls"
+    Title="TrackFerry 迷你播放器">
+
+    <!-- 贴满窗口复用 Win11 原生 DWM 圆角，杜绝内外双层套娃边框 -->
+    <Grid
+        x:Name="RootGrid"
+        Background="Transparent"
+        PointerPressed="OnRootPointerPressed"
+        PointerWheelChanged="OnRootPointerWheelChanged"
+        DoubleTapped="OnDoubleTappedRestore">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- 专辑主色左侧呼吸微光层（动态随曲目封面主色变化，提升高级质感） -->
+        <Border
+            x:Name="AmbientGlowLayer"
+            Grid.RowSpan="2"
+            IsHitTestVisible="False" />
+
+        <!-- 主体内容区：左封面 + 右上下分层（信息永不被播控遮挡） -->
+        <Grid Padding="12,11,12,5" ColumnSpacing="13">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="74" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- 左侧高清封面 + 实时 4 柱 FFT 音浪微律动 -->
+            <Border
+                x:Name="CoverBorder"
+                Width="74"
+                Height="74"
+                CornerRadius="10"
+                Background="{ThemeResource TfBgBrush}"
+                Tapped="OnCoverTapped"
+                ToolTipService.ToolTip="点击展开主窗口沉浸舞台">
+                <Grid>
+                    <Image x:Name="CoverImage" Stretch="UniformToFill" />
+
+                    <!-- 封面底部极淡暗角，托起右下角实时微频谱 -->
+                    <Border VerticalAlignment="Bottom" Height="22" IsHitTestVisible="False">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                <GradientStop Color="#00000000" Offset="0" />
+                                <GradientStop Color="#960B1014" Offset="1" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                    </Border>
+
+                    <!-- 真实 FFT 驱动的 4 柱迷你音浪 -->
+                    <StackPanel
+                        Orientation="Horizontal"
+                        Spacing="2"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Bottom"
+                        Margin="0,0,6,5"
+                        Height="14"
+                        IsHitTestVisible="False">
+                        <Border x:Name="EqBar0" Width="2.5" Height="4" CornerRadius="1.2" VerticalAlignment="Bottom" Background="{ThemeResource TfStoneBrush}" />
+                        <Border x:Name="EqBar1" Width="2.5" Height="7" CornerRadius="1.2" VerticalAlignment="Bottom" Background="{ThemeResource TfStoneBrush}" />
+                        <Border x:Name="EqBar2" Width="2.5" Height="5" CornerRadius="1.2" VerticalAlignment="Bottom" Background="{ThemeResource TfStoneBrush}" />
+                        <Border x:Name="EqBar3" Width="2.5" Height="9" CornerRadius="1.2" VerticalAlignment="Bottom" Background="{ThemeResource TfStoneBrush}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- 右侧两层清晰结构：上层信息与窗口微钮 + 下层常驻播控与时间 -->
+            <Grid Grid.Column="1" VerticalAlignment="Stretch">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!-- 第 1 行：曲名 + 极简工具微钮（无系统蓝 ToggleButton） -->
+                <Grid Grid.Row="0" ColumnSpacing="6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock
+                        x:Name="TitleText"
+                        Text="夜渡潮声"
+                        FontSize="14.5"
+                        FontWeight="SemiBold"
+                        Foreground="{ThemeResource TfInkBrush}"
+                        TextTrimming="CharacterEllipsis"
+                        VerticalAlignment="Center" />
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                        <Button Style="{StaticResource TfIconButtonStyle}"
+                            x:Name="PinBtn"
+                            Click="OnPinToggleClick"
+                            Padding="5,4"
+                            ToolTipService.ToolTip="窗口置顶：开（点击切换）">
+                            <controls:MorphIcon x:Name="PinIcon" Kind="Pin" Size="12" Foreground="{ThemeResource TfStoneBrush}" />
+                        </Button>
+                        <Button Style="{StaticResource TfIconButtonStyle}"
+                            Click="OnRestoreMainClick"
+                            Padding="5,4"
+                            ToolTipService.ToolTip="返回主窗口">
+                            <controls:MorphIcon Kind="Expand" Size="12" Foreground="{ThemeResource TfInk2Brush}" />
+                        </Button>
+                        <Button Style="{StaticResource TfIconButtonStyle}"
+                            Click="OnCloseMiniClick"
+                            Padding="5,4"
+                            ToolTipService.ToolTip="关闭迷你窗">
+                            <controls:MorphIcon Kind="Close" Size="11" Foreground="{ThemeResource TfInk2Brush}" />
+                        </Button>
+                    </StackPanel>
+                </Grid>
+
+                <!-- 第 2 行：实时歌词 / 歌手音质副标题（单行清晰永不被遮） -->
+                <TextBlock
+                    x:Name="SublineText"
+                    Grid.Row="1"
+                    Margin="0,1,0,0"
+                    Text="林渡舟 · FLAC 96k"
+                    FontSize="11.5"
+                    Foreground="{ThemeResource TfInk2Brush}"
+                    TextTrimming="CharacterEllipsis" />
+
+                <!-- 第 3 行：常驻紧凑播控 + 等宽时间/音量反馈 -->
+                <Grid Grid.Row="2" VerticalAlignment="Bottom" Margin="0,4,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
+                        <Button Style="{StaticResource TfIconButtonStyle}"
+                            Click="OnPrevClick"
+                            Padding="6,5"
+                            ToolTipService.ToolTip="上一首">
+                            <controls:MorphIcon Kind="Previous" Size="13" Foreground="{ThemeResource TfInkBrush}" />
+                        </Button>
+
+                        <Button Style="{StaticResource TfPlayButtonStyle}"
+                            x:Name="PlayPauseBtn"
+                            Click="OnPlayPauseClick"
+                            Width="30"
+                            Height="30"
+                            ToolTipService.ToolTip="播放 / 暂停">
+                            <controls:PlayOrb x:Name="PlayPauseIcon" />
+                        </Button>
+
+                        <Button Style="{StaticResource TfIconButtonStyle}"
+                            Click="OnNextClick"
+                            Padding="6,5"
+                            ToolTipService.ToolTip="下一首">
+                            <controls:MorphIcon Kind="Next" Size="13" Foreground="{ThemeResource TfInkBrush}" />
+                        </Button>
+
+                        <Button Style="{StaticResource TfIconButtonStyle}"
+                            Click="OnFavClick"
+                            Padding="6,5"
+                            ToolTipService.ToolTip="收藏当前歌曲">
+                            <controls:MorphIcon x:Name="MiniFavIcon" Kind="Favorite" Size="13" Foreground="{ThemeResource TfHeartBrush}" />
+                        </Button>
+
+                        <Button Style="{StaticResource TfIconButtonStyle}"
+                            x:Name="LyricsBtn"
+                            Click="OnToggleLyricsClick"
+                            Padding="6,4"
+                            ToolTipService.ToolTip="桌面歌词（锁定状态点击即可快捷解锁）">
+                            <TextBlock x:Name="LyricsBtnText" Text="词" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource TfInk2Brush}" />
+                        </Button>
+                    </StackPanel>
+
+                    <TextBlock
+                        x:Name="TimeOrVolText"
+                        Grid.Column="1"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        Text="00:00 / 00:00"
+                        FontSize="10.5"
+                        Foreground="{ThemeResource TfInk3Brush}"
+                        ToolTipService.ToolTip="在迷你窗上滚动鼠标滚轮可调节音量" />
+                </Grid>
+            </Grid>
+        </Grid>
+
+        <!-- 底部极简贯通小鱼进度条 -->
+        <controls:FishProgressBar
+            x:Name="MiniProgressBar"
+            Grid.Row="1"
+            IsCompact="True"
+            Margin="12,0,12,6" />
+    </Grid>
+</Window>

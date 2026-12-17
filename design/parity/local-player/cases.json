@@ -1,0 +1,6 @@
+{
+  "denied": ["devices", "tv", "cast", "observer", "commands", "takeover", "xiaomi", "alarms", "playing", "listening", "sources", "acquire", "feiniu", "library/missing", "intent", "route", "public-url", "home", "live", "client/v1/live", "client/v1/outputs", "client/v1/handoff"],
+  "staleRoutes": ["speakers", "tv/00000000000000000000000000000000", "flow", "say", "library/missing", "welcome"],
+  "themes": {"night":"dark","mist":"light","paper":"light","obsidian":"dark"},
+  "sizes": [[360,800],[430,932],[915,412],[1280,800]]
+}

@@ -1,0 +1,184 @@
+.fund { --fund-gold: var(--stone); --fund-sea: var(--teal); position: relative; margin: 8px 28px 26px; padding: 34px 34px 22px; overflow: hidden; border-radius: 18px;
+  background: radial-gradient(120% 90% at 100% 0%, rgb(var(--teal-rgb) / .13), transparent 60%), radial-gradient(90% 80% at 0% 100%, rgb(var(--stone-rgb) / .10), transparent 60%), rgb(var(--glass-rgb) / .55);
+  box-shadow: inset 0 0 0 1px var(--line), inset 0 1px 0 rgb(var(--rim-rgb) / .05); isolation: isolate; }
+/* 浅色日间质感：通透浅玻璃底、深墨到强调色渐变数字、清透水彩航道与浅色纸质船票，不再塞大块黑底 */
+:root[data-theme="light"] .fund {
+  background: radial-gradient(120% 90% at 100% 0%, rgb(var(--teal-rgb) / .10), transparent 60%), radial-gradient(90% 80% at 0% 100%, rgb(var(--stone-rgb) / .08), transparent 60%), rgb(var(--surface-rgb) / .72);
+  box-shadow: inset 0 0 0 1px var(--line), inset 0 1px 0 rgb(255 255 255 / .9), 0 8px 24px rgb(var(--shadow-rgb) / .07);
+}
+:root[data-theme="light"] .fund-sum > b { background: linear-gradient(180deg, var(--ink) 18%, var(--fund-gold) 120%); -webkit-background-clip: text; background-clip: text; }
+:root[data-theme="light"] .fund-sea { background: linear-gradient(180deg, transparent 8px, rgb(var(--teal-rgb) / .09) 30%, rgb(var(--teal-rgb) / .20) 88%); }
+:root[data-theme="light"] .fund-wave path { fill: rgb(var(--teal-rgb) / .12); }
+:root[data-theme="light"] .fund-wave-back path { fill: rgb(var(--teal-rgb) / .14); }
+:root[data-theme="light"] .fund-wave-front path { stroke: rgb(var(--stone-rgb) / .30); }
+:root[data-theme="light"] .fund-route i { background: linear-gradient(90deg, var(--fund-sea), var(--fund-gold)); box-shadow: 0 0 10px rgb(var(--stone-rgb) / .35); }
+:root[data-theme="light"] .fund-cta { background: linear-gradient(135deg, var(--stone), var(--stone-hi)); box-shadow: 0 10px 26px -10px rgb(var(--stone-rgb) / .55), inset 0 1px 0 rgb(255 255 255 / .35); }
+:root[data-theme="light"] .fund-badge { background: rgb(var(--surface-rgb) / .88); box-shadow: inset 0 0 0 1px var(--line), 0 6px 16px -6px rgb(var(--shadow-rgb) / .14); }
+:root[data-theme="light"] .fund-goals li { background: rgb(var(--surface-rgb) / .72); }
+:root[data-theme="light"] .fund-goals li[data-state='next'] { background: linear-gradient(135deg, rgb(var(--stone-rgb) / .09), rgb(var(--teal-rgb) / .05)), rgb(var(--surface-rgb) / .78); }
+:root[data-theme="light"] .fund-door { --paper: rgb(var(--surface-rgb) / .88); }
+:root[data-theme="light"] .fund-door::before { box-shadow: 0 14px 26px rgb(var(--shadow-rgb) / .12); }
+:root[data-theme="light"] .fund-door-stub small { color: var(--ink2); }
+:root[data-theme="light"] .fund-door-stub > b { background: linear-gradient(180deg, var(--ink) 15%, var(--stone) 95%); -webkit-background-clip: text; background-clip: text; }
+.fund::before { content: ''; position: absolute; inset: -40% -10% auto auto; width: 420px; height: 420px; border-radius: 50%; background: conic-gradient(from 200deg, transparent, rgb(var(--stone-rgb) / .10), transparent 40%); filter: blur(40px); z-index: -1; animation: fund-turn 24s linear infinite; }
+@keyframes fund-turn { to { transform: rotate(1turn); } }
+
+.fund-kicker { display: inline-flex; align-items: center; gap: 8px; color: var(--fund-gold); font-size: 13px; letter-spacing: .14em; }
+.fund-kicker::before { content: ''; width: 18px; height: 1.5px; background: currentColor; }
+.fund-head h3 { margin: 12px 0 10px; font: 700 clamp(24px, 2.6vw, 34px)/1.25 var(--sans); letter-spacing: .01em; }
+.fund-head p { max-width: 560px; margin: 0; color: var(--ink2); font-size: 15px; line-height: 1.75; }
+
+.fund-sum { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px 18px; margin: 30px 0 18px; }
+.fund-sum > b { flex: none; white-space: nowrap; }
+.fund-sum > span:not(.fund-pct) { flex: 1 1 220px; min-width: 0; }
+.fund-sum > b { font: 800 clamp(46px, 6vw, 72px)/.9 var(--sans); letter-spacing: -.02em; background: linear-gradient(180deg, var(--ink-bright) 10%, var(--fund-gold) 120%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.fund-sum span { display: grid; gap: 4px; padding-bottom: 4px; }
+.fund-sum small { color: var(--ink3); font-size: 13px; }
+.fund-sum em { font-style: normal; color: var(--ink2); font-size: 15px; } .fund-sum em b { color: var(--fund-gold); font-weight: 700; }
+
+.fund-river { --p: 0%; position: relative; height: 168px; margin: 8px 0 4px; }
+.fund-sea { position: absolute; left: -34px; right: -34px; top: 58px; bottom: 0; overflow: hidden;
+  background: linear-gradient(180deg, transparent 8px, rgb(var(--teal-rgb) / .05) 30%, rgb(var(--bg-rgb) / .45) 85%); -webkit-mask: linear-gradient(90deg, transparent, #000 34px, #000 calc(100% - 34px), transparent); mask: linear-gradient(90deg, transparent, #000 34px, #000 calc(100% - 34px), transparent); }
+.fund-light { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--p) + 110px); transform-origin: left; animation: fund-rise 1.8s var(--out) .15s both;
+  background: radial-gradient(40px 64px at calc(100% - 41px) 22%, rgb(var(--stone-rgb) / .5), transparent), radial-gradient(farthest-side at 0 18%, rgb(var(--stone-rgb) / .26), rgb(var(--teal-rgb) / .06) 60%, transparent); filter: saturate(1.2);
+  -webkit-mask: linear-gradient(180deg, transparent, #000 14px, #000 55%, transparent); mask: linear-gradient(180deg, transparent, #000 14px, #000 55%, transparent); }
+.fund-light::after { content: ''; position: absolute; right: 40px; top: 4px; bottom: 0; width: 2px; background: linear-gradient(180deg, var(--stone-soft), transparent); box-shadow: 0 0 18px 4px rgb(var(--stone-rgb) / .7); opacity: .9; }
+@keyframes fund-rise { from { transform: scaleX(0); } }
+.fund-wave { position: absolute; left: 0; width: 200%; height: 60px; }
+.fund-wave path { fill: rgb(var(--bg-rgb) / .45); }
+.fund-wave-back { top: -14px; opacity: .55; animation: fund-slide 14s linear infinite; }
+.fund-wave-back path { fill: rgb(var(--teal-rgb) / .10); }
+.fund-wave-front { top: -6px; animation: fund-slide 9s linear infinite reverse; }
+.fund-wave-front path { fill: none; stroke: rgb(var(--ink-rgb) / .22); stroke-width: 1.4; vector-effect: non-scaling-stroke; }
+@keyframes fund-slide { to { transform: translateX(-50%); } }
+.fund-sparks i { --x: calc(var(--i) * 7.1%); position: absolute; left: min(var(--x), calc(var(--p) + 20px)); bottom: 8px; width: 3px; height: 3px; border-radius: 50%; background: var(--stone-soft); box-shadow: 0 0 6px var(--stone); opacity: 0;
+  animation: fund-spark 3.6s ease-out infinite; animation-delay: calc(var(--i) * -.37s); }
+@keyframes fund-spark { 10% { opacity: .9; } 100% { opacity: 0; transform: translateY(-58px) translateX(6px); } }
+
+.fund-route { position: absolute; left: 0; right: 0; top: 76px; height: 3px; border-radius: 2px; background: repeating-linear-gradient(90deg, rgb(var(--ink-rgb) / .28) 0 6px, transparent 6px 13px); }
+.fund-route i { position: absolute; left: 0; top: -.5px; height: 4px; width: var(--p); border-radius: 2px; transform-origin: left; animation: fund-rise 1.8s var(--out) .15s both;
+  background: linear-gradient(90deg, var(--fund-sea), var(--stone-soft) 70%, var(--ink-bright)); box-shadow: 0 0 10px rgb(var(--stone-rgb) / .9), 0 0 24px rgb(var(--stone-rgb) / .6); }
+.fund-swimmer { position: absolute; left: max(var(--p), 44px); top: 20px; width: 64px; height: 64px; transform: translateX(-70%); animation: fund-swim 1.8s var(--out) .15s both; pointer-events: none; }
+@keyframes fund-swim { from { left: 0; } }
+.fund-swimmer img { position: relative; width: 64px; height: 64px; transform: scaleX(-1); filter: drop-shadow(0 8px 12px rgb(var(--shadow-rgb) / .5)); animation: fund-bob 3.2s ease-in-out infinite; }
+@keyframes fund-bob { 50% { translate: 0 -6px; rotate: 5deg; } }
+.fund-ripple { position: absolute; left: 50%; top: 48px; width: 56px; height: 14px; margin-left: -28px; border-radius: 50%; border: 1.5px solid rgb(var(--stone-soft-rgb) / .7); opacity: 0; animation: fund-ring 2.6s ease-out infinite; }
+.fund-ripple + .fund-ripple { animation-delay: 1.3s; }
+@keyframes fund-ring { 0% { transform: scale(.3); opacity: .9; } 100% { transform: scale(2.2); opacity: 0; } }
+
+.fund-dock { position: absolute; top: 0; display: grid; justify-items: center; gap: 3px; transform: translateX(-50%); color: var(--ink3); white-space: nowrap; text-align: center; }
+.fund-dock:last-of-type { justify-items: end; text-align: right; transform: translateX(-100%); }
+.fund-badge { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; color: var(--ink2); background: rgb(var(--ink-rgb) / .05); box-shadow: inset 0 0 0 1px var(--line), 0 10px 24px -10px rgb(var(--shadow-rgb) / .8); backdrop-filter: blur(6px); }
+.fund-dock::after { content: ''; position: absolute; top: 50px; left: 50%; width: 1px; height: 62px; background: linear-gradient(180deg, rgb(var(--ink-rgb) / .3), transparent); }
+.fund-dock:last-of-type::after { left: auto; right: 23px; }
+.fund-dock b { margin-top: 70px; font-size: 16px; color: var(--ink2); }
+.fund-dock small { font-size: 12px; }
+.fund-dock[data-next] .fund-badge { color: var(--fund-gold); box-shadow: inset 0 0 0 1px rgb(var(--stone-rgb) / .55), 0 0 0 6px rgb(var(--stone-rgb) / .08), 0 0 30px -4px rgb(var(--stone-rgb) / .5); animation: fund-beacon 2.8s ease-in-out infinite; }
+@keyframes fund-beacon { 50% { box-shadow: inset 0 0 0 1px rgb(var(--stone-rgb) / .75), 0 0 0 10px rgb(var(--stone-rgb) / .04), 0 0 40px 0 rgb(var(--stone-rgb) / .6); } }
+.fund-dock[data-reached] .fund-badge { color: var(--ink-on-stone); background: linear-gradient(140deg, var(--stone-soft), var(--fund-gold)); box-shadow: 0 0 32px -2px rgb(var(--stone-rgb) / .7); }
+.fund-dock[data-reached] b { color: var(--fund-gold); }
+
+.fund-pct { display: grid; justify-items: end; gap: 4px; margin-left: auto; align-self: center; white-space: nowrap; } .fund-pct small { font-size: 12px; color: var(--ink3); } .fund-pct b { font: 700 28px/1 var(--sans); color: var(--fund-gold); }
+.fund-cta { display: inline-flex; flex: none; align-items: center; gap: 8px; white-space: nowrap; align-self: center; min-height: 46px; padding: 0 22px; border: 0; border-radius: 99px; cursor: pointer; font: 600 15px var(--sans); color: var(--ink-on-stone);
+  background: linear-gradient(135deg, var(--stone-soft), var(--fund-gold) 55%, var(--stone)); box-shadow: 0 10px 30px -10px rgb(var(--stone-rgb) / .8), inset 0 1px 0 rgb(var(--rim-rgb) / .6); position: relative; overflow: hidden; transition: transform .25s var(--out), box-shadow .25s; }
+.fund-cta::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgb(var(--ink-rgb) / .55) 50%, transparent 70%); transform: translateX(-120%); animation: fund-shine 4.5s ease-in-out 1.5s infinite; }
+@keyframes fund-shine { 18%, 100% { transform: translateX(120%); } }
+.fund-cta:hover { transform: translateY(-2px); box-shadow: 0 16px 36px -10px rgb(var(--stone-rgb) / .9), inset 0 1px 0 rgb(var(--rim-rgb) / .6); }
+.fund-cta svg { animation: fund-beat 1.6s ease-in-out infinite; } @keyframes fund-beat { 12% { transform: scale(1.18); } 24% { transform: scale(1); } }
+
+.fund-goals { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 14px 0 0; padding: 0; list-style: none; }
+.fund-goals li { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 1fr auto; gap: 4px 14px; padding: 18px 18px 16px; border-radius: 14px; background: rgb(var(--ink-rgb) / .035); box-shadow: inset 0 0 0 1px var(--line); transition: transform .3s var(--out), box-shadow .3s; }
+.fund-goals li:hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / .26); }
+.fund-step { grid-row: 1 / 3; font-size: 13px; color: var(--ink3); padding-top: 3px; }
+.fund-goals b { font-size: 17px; } .fund-goals p { margin: 4px 0 0; color: var(--ink3); font-size: 13px; line-height: 1.6; }
+.fund-dock b s { font-size: 12px; font-weight: 600; opacity: .55; text-decoration-thickness: 1.5px; }
+/* 改过的目标：划掉的原金额打头，后面一句为什么，像在便签上改的 */
+.fund-goals .fund-moved { margin-top: 10px; padding: 8px 10px; border-radius: 10px; background: rgb(var(--ink-rgb) / .04); font-size: 12.5px; }
+.fund-moved s { margin-right: 8px; color: var(--ink2); font-weight: 700; text-decoration-color: var(--fund-gold); text-decoration-thickness: 2px; }
+.fund-goals em { grid-column: 2; justify-self: start; align-self: end; white-space: nowrap; margin-top: 8px; padding: 3px 10px; border-radius: 99px; font-style: normal; font-size: 12px; color: var(--ink2); background: rgb(var(--ink-rgb) / .06); }
+.fund-goals li[data-state='next'] { background: linear-gradient(135deg, rgb(var(--stone-rgb) / .10), rgb(var(--teal-rgb) / .05)); box-shadow: inset 0 0 0 1px rgb(var(--stone-rgb) / .38); }
+.fund-goals li[data-state='next'] em { color: var(--ink-on-stone); background: var(--fund-gold); font-weight: 600; }
+.fund-goals li[data-state='open'] em { color: var(--ink-on-stone); background: var(--ok); font-weight: 600; }
+
+/* 同路人的入口：一张船票。主票和存根之间打孔，伸手过去存根会沿虚线撕开一点 */
+.fund-door { --notch: 11px; --paper: rgb(var(--ink-rgb) / .045); position: relative; display: flex; margin: 26px 0 0; color: inherit; text-decoration: none; isolation: isolate; }
+/* 投影放在一层不带遮罩的底板上：父级 drop-shadow 加子级 mask，在 PWA 里随背景动画一起重绘会闪 */
+.fund-door::before { content: ''; position: absolute; inset: 14px 10px 2px; z-index: -1; border-radius: 16px; box-shadow: 0 18px 30px rgb(var(--shadow-rgb) / .35); pointer-events: none; }
+.fund-door-main, .fund-door-stub { position: relative; display: flex; align-items: center; background-color: var(--paper); transform: translate3d(0, 0, 0); -webkit-backface-visibility: hidden; backface-visibility: hidden; transition: transform .55s var(--out), background-color .3s; }
+/* 纸的颗粒 */
+.fund-door-main::before, .fund-door-stub::before { content: ''; position: absolute; inset: 0; border-radius: inherit; opacity: .09; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.fund-door-main { flex: 1; gap: 22px; min-width: 0; padding: 20px 26px 20px 22px; border-radius: 16px 4px 4px 16px;
+  background-image: linear-gradient(115deg, rgb(var(--ink-rgb) / .05), transparent 55%), radial-gradient(120% 140% at 0% 0%, rgb(var(--teal-rgb) / .08), transparent 60%);
+  box-shadow: inset 1px 0 0 rgb(var(--rim-rgb) / .1), inset 0 1px 0 rgb(var(--rim-rgb) / .12), inset 0 -1px 0 rgb(var(--rim-rgb) / .05);
+  -webkit-mask: radial-gradient(circle at 100% 0, #0000 var(--notch), #000 calc(var(--notch) + .5px)) top / 100% 51% no-repeat, radial-gradient(circle at 100% 100%, #0000 var(--notch), #000 calc(var(--notch) + .5px)) bottom / 100% 51% no-repeat;
+  mask: radial-gradient(circle at 100% 0, #0000 var(--notch), #000 calc(var(--notch) + .5px)) top / 100% 51% no-repeat, radial-gradient(circle at 100% 100%, #0000 var(--notch), #000 calc(var(--notch) + .5px)) bottom / 100% 51% no-repeat; }
+.fund-door-stub { flex: none; flex-direction: column; justify-content: center; gap: 6px; width: 150px; padding: 16px 18px; border-radius: 4px 16px 16px 4px; transform-origin: 0 100%;
+  background-color: rgb(var(--stone-rgb) / .085); background-image: linear-gradient(160deg, rgb(var(--stone-soft-rgb) / .1), transparent 60%);
+  box-shadow: inset -1px 0 0 rgb(var(--stone-soft-rgb) / .14), inset 0 1px 0 rgb(var(--stone-soft-rgb) / .18);
+  -webkit-mask: radial-gradient(circle at 0 0, #0000 var(--notch), #000 calc(var(--notch) + .5px)) top / 100% 51% no-repeat, radial-gradient(circle at 0 100%, #0000 var(--notch), #000 calc(var(--notch) + .5px)) bottom / 100% 51% no-repeat;
+  mask: radial-gradient(circle at 0 0, #0000 var(--notch), #000 calc(var(--notch) + .5px)) top / 100% 51% no-repeat, radial-gradient(circle at 0 100%, #0000 var(--notch), #000 calc(var(--notch) + .5px)) bottom / 100% 51% no-repeat; }
+/* 打孔线 */
+.fund-door-stub::after { content: ''; position: absolute; left: 0; top: calc(var(--notch) + 6px); bottom: calc(var(--notch) + 6px); border-left: 2px dotted rgb(var(--ink-rgb) / .22); }
+@media (hover: hover) {
+  .fund-door:hover .fund-door-main { background-color: rgb(var(--ink-rgb) / .06); transform: translate3d(-2px, 0, 0); }
+  .fund-door:hover .fund-door-stub { transform: translate3d(6px, 0, 0) rotate(2.2deg); }
+    .fund-door:hover .fund-door-go { color: var(--fund-gold); }
+  .fund-door:hover .fund-door-go svg { transform: translateX(3px); }
+}
+
+.fund-door-faces { display: flex; flex: none; padding-left: 10px; }
+.fund-door-faces > span { position: relative; z-index: calc(10 - var(--i, 0)); margin-left: -10px; border-radius: 50%; box-shadow: 0 0 0 2px var(--solid), 0 6px 14px -4px rgb(var(--shadow-rgb) / .6); transition: margin .5s var(--out), transform .5s var(--out); transition-delay: calc(var(--i, 0) * 25ms); }
+.fund-door-faces .pf-face { display: block; width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
+.fund-door-text { display: grid; gap: 3px; min-width: 0; }
+.fund-door-text small { color: var(--ink3); font-size: 10.5px; letter-spacing: .22em; }
+.fund-door-text b { font-size: 21px; font-weight: 700; letter-spacing: .06em; }
+.fund-door-text em { display: -webkit-box; overflow: hidden; color: var(--ink2); font-size: 13px; line-height: 1.55; font-style: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.fund-door-stub small { color: rgb(var(--stone-soft-rgb) / .6); font-size: 11px; letter-spacing: .3em; }
+.fund-door-stub > b { font: 700 44px/.95 var(--sans); letter-spacing: -.03em; background: linear-gradient(180deg, var(--ink-bright) 15%, var(--stone) 95%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.fund-door-code { display: flex; align-items: stretch; gap: 2px; height: 14px; opacity: .4; }
+.fund-door-code i { background: var(--ink); }
+.fund-door-go { display: inline-flex; align-items: center; gap: 4px; color: var(--ink2); font-size: 12px; white-space: nowrap; transition: color .25s; }
+.fund-door-go svg { transition: transform .35s var(--out); }
+@media (max-width: 560px) {
+  .fund-door { --notch: 9px; }
+  .fund-door-main { flex-direction: column; align-items: flex-start; gap: 14px; padding: 18px 18px 18px 16px; }
+  .fund-door-faces .pf-face { width: 36px; height: 36px; }
+  .fund-door-text em { white-space: normal; }
+  .fund-door-stub { width: 104px; padding: 14px 12px; }
+  .fund-door-stub > b { font-size: 36px; }
+  .fund-door-stub small { letter-spacing: .14em; }
+}
+@media (prefers-reduced-motion: reduce) { .fund-door * { transition: none !important; } }
+
+.fund-src { display: flex; align-items: center; gap: 8px; margin: 16px 0 0; color: var(--ink3); font-size: 12px; }
+.fund-dot { width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--ink3); }
+.fund-dot[data-live] { background: var(--ok); box-shadow: 0 0 0 0 rgb(var(--ok-rgb) / .6); animation: fund-ping 2.4s ease-out infinite; }
+@keyframes fund-ping { 70%, 100% { box-shadow: 0 0 0 8px rgb(var(--ok-rgb) / 0); } }
+
+/* .crew 按这里的宽度换排法：容器不能是 .crew 自己，自己查不到自己 */
+.fund-crew { container: crew / inline-size; margin: 22px -34px -22px; border-top: 1px solid var(--line); }
+.fund-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 64px; padding: 0 34px; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.fund-toggle span { display: grid; gap: 2px; } .fund-toggle b { font-size: 15px; } .fund-toggle small { color: var(--ink3); font-size: 12px; }
+.fund-toggle:hover { background: rgb(var(--ink-rgb) / .03); }
+.fund-toggle svg { color: var(--ink3); transition: transform .35s var(--out); }
+.fund-crew[data-open] .fund-toggle svg { transform: rotate(180deg); }
+.fund-fold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s var(--out); }
+.fund-fold > div { min-height: 0; overflow: hidden; }
+.fund-crew[data-open] .fund-fold { grid-template-rows: 1fr; }
+.fund-fold .crew { margin-top: 0; }
+.fund[data-bare] { padding-top: 0; } .fund[data-bare] .fund-crew { margin-top: 0; border-top: 0; }
+
+@media (max-width: 760px) {
+  .fund { margin: 6px 12px 18px; padding: 24px 18px 16px; border-radius: 14px; }
+  .fund-sum { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 12px 14px; margin-top: 22px; }
+  .fund-sum > span:not(.fund-pct) { grid-column: 1 / -1; grid-row: 2; padding: 0; }
+  .fund-pct { grid-column: 2; grid-row: 1; align-self: end; padding-bottom: 4px; } .fund-pct b { font-size: 24px; }
+  .fund-cta { grid-column: 1 / -1; width: 100%; justify-content: center; }
+  .fund-river { height: 150px; }
+  .fund-sea { left: -18px; right: -18px; }
+  .fund-dock small { display: none; }
+  .fund-badge { width: 40px; height: 40px; border-radius: 12px; }
+  .fund-dock:last-of-type::after { right: 20px; }
+  .fund-crew { margin: 18px -18px -16px; } .fund-toggle { padding: 0 18px; }
+}

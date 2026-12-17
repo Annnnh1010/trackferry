@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 与网页底色一致，启动时不先闪一下黑 -->
+    <color name="page">#0D1417</color>
+    <style name="Theme.TrackFerry" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/page</item>
+        <item name="android:statusBarColor">@color/page</item>
+        <item name="android:navigationBarColor">@color/page</item>
+    </style>
+    <style name="Theme.TrackFerry.Transparent" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/page</item>
+        <item name="android:windowIsTranslucent">false</item>
+        <item name="android:statusBarColor">@color/page</item>
+        <item name="android:navigationBarColor">@color/page</item>
+    </style>
+</resources>

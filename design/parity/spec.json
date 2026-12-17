@@ -1,0 +1,271 @@
+{
+  "说明": "由 parity.mjs spec --write 从网页实测生成，勿手改。单位是 CSS px，等同安卓 dp / sp。",
+  "viewport": {
+    "width": 412,
+    "height": 915
+  },
+  "preset": "night",
+  "pages": {
+    "home": {
+      "hash": "#/home",
+      "mask": []
+    },
+    "search": {
+      "hash": "#/search",
+      "mask": [
+        [
+          18,
+          210,
+          376,
+          105
+        ]
+      ]
+    },
+    "library": {
+      "hash": "#/library",
+      "mask": [
+        [
+          0,
+          664,
+          412,
+          247
+        ]
+      ]
+    },
+    "more": {
+      "hash": "#/more",
+      "mask": []
+    }
+  },
+  "elements": {
+    "topbar.fish": {
+      "page": "home",
+      "x": 16,
+      "y": 8,
+      "w": 40,
+      "h": 40
+    },
+    "topbar.wordmark": {
+      "page": "home",
+      "x": 62,
+      "y": 14.5,
+      "w": 100,
+      "h": 27
+    },
+    "home.cover": {
+      "page": "home",
+      "x": 82.5,
+      "y": 112,
+      "w": 247,
+      "h": 247,
+      "radius": 0
+    },
+    "home.hint": {
+      "page": "home",
+      "y": 381,
+      "h": 24,
+      "fontSize": 15,
+      "fontWeight": 400
+    },
+    "home.title": {
+      "page": "home",
+      "y": 409,
+      "h": 48,
+      "fontSize": 38,
+      "fontWeight": 480,
+      "lineHeight": 43.5
+    },
+    "home.prev": {
+      "page": "home",
+      "x": 91.5,
+      "y": 731,
+      "w": 48,
+      "h": 48,
+      "radius": 24
+    },
+    "home.play": {
+      "page": "home",
+      "x": 176,
+      "y": 725,
+      "w": 60,
+      "h": 60,
+      "radius": 30
+    },
+    "home.outputChip": {
+      "page": "home",
+      "x": 18,
+      "y": 785,
+      "h": 44,
+      "radius": 12,
+      "fontSize": 15
+    },
+    "home.footButton": {
+      "page": "home",
+      "x": 317,
+      "y": 785,
+      "w": 44,
+      "h": 44,
+      "radius": 22
+    },
+    "dock.capsule": {
+      "page": "home",
+      "x": 18,
+      "y": 841,
+      "w": 290,
+      "h": 62,
+      "radius": 31
+    },
+    "dock.lens": {
+      "page": "home",
+      "x": 22,
+      "y": 845,
+      "w": 71,
+      "h": 54,
+      "radius": 27
+    },
+    "dock.tab": {
+      "page": "home",
+      "x": 92.5,
+      "y": 845,
+      "w": 70.5,
+      "h": 54,
+      "radius": 27
+    },
+    "dock.tabLabel": {
+      "page": "home",
+      "y": 878,
+      "h": 14.5,
+      "fontSize": 11,
+      "fontWeight": 560
+    },
+    "dock.orb": {
+      "page": "home",
+      "x": 332,
+      "y": 841,
+      "w": 62,
+      "h": 62,
+      "radius": 31
+    },
+    "search.outputChip": {
+      "page": "search",
+      "y": 22,
+      "h": 44,
+      "radius": 22
+    },
+    "search.box": {
+      "page": "search",
+      "x": 18,
+      "y": 82,
+      "w": 376,
+      "h": 52,
+      "radius": 26
+    },
+    "search.input": {
+      "page": "search",
+      "x": 66,
+      "y": 82,
+      "w": 320,
+      "h": 52,
+      "fontSize": 17
+    },
+    "search.sectionTitle": {
+      "page": "search",
+      "x": 18,
+      "y": 175.5,
+      "h": 25,
+      "fontSize": 20,
+      "fontWeight": 600
+    },
+    "search.singer": {
+      "page": "search",
+      "x": 146.5,
+      "y": 210,
+      "w": 118.5,
+      "h": 105.5
+    },
+    "search.singerCover": {
+      "page": "search",
+      "x": 168,
+      "y": 210,
+      "w": 76,
+      "h": 76,
+      "radius": 38
+    },
+    "library.outputChip": {
+      "page": "library",
+      "x": 18,
+      "y": 24,
+      "h": 44,
+      "radius": 22
+    },
+    "library.title": {
+      "page": "library",
+      "y": 82,
+      "h": 36,
+      "fontSize": 30,
+      "fontWeight": 480
+    },
+    "library.search": {
+      "page": "library",
+      "x": 18,
+      "y": 176,
+      "w": 376,
+      "h": 52,
+      "radius": 26
+    },
+    "library.shelfTitle": {
+      "page": "library",
+      "y": 382.5,
+      "fontSize": 22,
+      "fontWeight": 520
+    },
+    "library.listTile": {
+      "page": "library",
+      "x": 18,
+      "y": 436,
+      "w": 136,
+      "h": 172
+    },
+    "library.listCover": {
+      "page": "library",
+      "w": 136,
+      "h": 136,
+      "radius": 14
+    },
+    "more.title": {
+      "page": "more",
+      "x": 18,
+      "y": 42,
+      "h": 41,
+      "fontSize": 34,
+      "fontWeight": 600
+    },
+    "more.themePill": {
+      "page": "more",
+      "x": 294,
+      "y": 44.5,
+      "w": 100,
+      "h": 36,
+      "radius": 18,
+      "fontSize": 13,
+      "fontWeight": 520
+    },
+    "more.group": {
+      "page": "more",
+      "x": 18,
+      "y": 101,
+      "w": 376,
+      "h": 360,
+      "radius": 22
+    },
+    "more.row": {
+      "page": "more",
+      "x": 294,
+      "y": 44.5,
+      "w": 100,
+      "h": 36,
+      "padLeft": 11,
+      "padRight": 13
+    }
+  }
+}

@@ -1,0 +1,210 @@
+.conn-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.conn-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: var(--glass, rgba(255, 255, 255, 0.04));
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.08));
+}
+
+.conn-row-btn {
+  width: 100%;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+  transition: background 140ms ease;
+}
+
+.conn-row-btn:hover {
+  background: var(--glass-hover, rgba(255, 255, 255, 0.08));
+}
+
+.conn-row-left {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.conn-row-left b {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.conn-row-left small {
+  font-size: 12.5px;
+  color: var(--ink2);
+  word-break: break-all;
+}
+
+.conn-row-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  font-size: 13px;
+  color: var(--ink2);
+}
+
+.conn-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--ink2);
+}
+
+.conn-tag.ok {
+  background: rgba(62, 201, 134, 0.16);
+  color: color-mix(in srgb, #2fb57a 55%, var(--ink));
+}
+
+.conn-tag.warn {
+  background: rgba(242, 178, 76, 0.16);
+  color: color-mix(in srgb, #e09a1f 55%, var(--ink));
+}
+
+.conn-banner {
+  margin-top: 10px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: rgba(242, 178, 76, 0.1);
+  border: 1px solid rgba(242, 178, 76, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+
+.conn-devices {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.conn-dev {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  font-size: 13px;
+}
+
+.conn-wizard {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.conn-wizard h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.conn-wizard p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--ink2);
+}
+
+.conn-field {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.conn-field input {
+  flex: 1 1 220px;
+}
+
+.conn-verdict {
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.1));
+}
+
+.conn-verdict.ok {
+  background: rgba(62, 201, 134, 0.12);
+  border-color: rgba(62, 201, 134, 0.32);
+}
+
+.conn-verdict.bad {
+  background: rgba(235, 96, 96, 0.12);
+  border-color: rgba(235, 96, 96, 0.32);
+}
+
+.conn-verdict.warn {
+  background: rgba(242, 178, 76, 0.12);
+  border-color: rgba(242, 178, 76, 0.32);
+}
+
+.conn-qr-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.1));
+  text-align: center;
+}
+
+.conn-qr-svg {
+  width: 184px;
+  height: 184px;
+  padding: 10px;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.conn-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.conn-help {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--ink2);
+}
+
+.conn-help ol {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+.conn-check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--ink2);
+  cursor: pointer;
+}

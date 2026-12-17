@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TrackFerry</string>
+    <string name="connect_title">连接你的 TrackFerry</string>
+    <string name="connect_hint">例如 10.10.1.18:18561</string>
+    <string name="connect_action">连接</string>
+    <string name="connect_checking">正在连接…</string>
+    <string name="connect_failed">连不上。确认地址、端口，以及手机和它在同一个网络里。</string>
+    <string name="connect_change">换个地址</string>
+    <string name="down_title">连不上 %1$s\n\n不在家里的网络、NAS 正在重启，都会这样。\n网络一回来会自动再试。</string>
+    <string name="down_trying">正在连接…</string>
+    <string name="down_retry">重试</string>
+    <string name="keep_alive_channel">正在播放</string>
+    <string name="keep_alive_title">TrackFerry 在后台运行</string>
+</resources>

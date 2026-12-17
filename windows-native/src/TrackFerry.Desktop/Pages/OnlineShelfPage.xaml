@@ -1,0 +1,111 @@
+<Page
+    x:Class="TrackFerry.Desktop.Pages.OnlineShelfPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:TrackFerry.Desktop.Controls"
+    xmlns:pages="using:TrackFerry.Desktop.Pages"
+    Background="Transparent">
+
+    <!-- 在线专辑、在线歌手：只读，同网页 FixedListPage（album:… / artist:…） -->
+    <Grid Padding="32,10,32,0" RowSpacing="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Grid ColumnSpacing="28">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border x:Name="CoverFrame" Width="168" Height="168" CornerRadius="16" Background="{ThemeResource TfElevatedBrush}" BorderBrush="{ThemeResource TfLineBrush}" BorderThickness="1" VerticalAlignment="Top">
+                <Image x:Name="CoverImage" Stretch="UniformToFill" />
+            </Border>
+
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="8">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <Button Style="{StaticResource TfIconButtonStyle}" Click="OnBackClick" Padding="4,2">
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <controls:MorphIcon Kind="Back" Size="11" Foreground="{ThemeResource TfInk2Brush}" />
+                            <TextBlock Text="返回" FontSize="12" Foreground="{ThemeResource TfInk3Brush}" />
+                        </StackPanel>
+                    </Button>
+                    <TextBlock x:Name="KindText" FontSize="12" Foreground="{ThemeResource TfStoneBrush}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                </StackPanel>
+
+                <TextBlock x:Name="NameText" FontSize="30" FontWeight="Bold" Foreground="{ThemeResource TfInkBrush}" TextWrapping="Wrap" MaxLines="2" />
+                <TextBlock x:Name="SumText" FontSize="13" Foreground="{ThemeResource TfInk2Brush}" />
+                <Grid x:Name="MeterGrid" Height="4" MaxWidth="360" HorizontalAlignment="Left" Width="360" CornerRadius="2" Background="{ThemeResource TfLineBrush}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition x:Name="MeterLibCol" Width="0*" />
+                        <ColumnDefinition x:Name="MeterOnCol" Width="0*" />
+                        <ColumnDefinition x:Name="MeterRestCol" Width="1*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Background="{ThemeResource TfStoneBrush}" />
+                    <Border Grid.Column="1" Background="{ThemeResource TfTealBrush}" />
+                </Grid>
+                <TextBlock x:Name="WhenText" FontSize="12" Foreground="{ThemeResource TfInk3Brush}" TextWrapping="Wrap" />
+
+                <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,6,0,0">
+                    <Button Style="{StaticResource TfPrimaryButtonStyle}" x:Name="PlayAllBtn" Click="OnPlayAllClick" Visibility="Collapsed">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <controls:MorphIcon Kind="Play" Size="11" />
+                            <TextBlock x:Name="PlayAllLabel" FontSize="13" FontWeight="SemiBold" />
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource TfSecondaryButtonStyle}" x:Name="PushBtn" Click="OnPushClick" Visibility="Collapsed">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <controls:MorphIcon Kind="Speaker" Size="12" Foreground="{ThemeResource TfStoneHiBrush}" />
+                            <TextBlock Text="推到音箱" FontSize="12.5" Foreground="{ThemeResource TfInkBrush}" />
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource TfIconButtonStyle}" x:Name="OnlyLibraryBtn" Click="OnOnlyLibraryClick" Padding="15,8" BorderBrush="{ThemeResource TfLineBrush}" Visibility="Collapsed">
+                        <TextBlock x:Name="OnlyLibraryLabel" Text="只看曲库有的" FontSize="12.5" Foreground="{ThemeResource TfInk2Brush}" />
+                    </Button>
+                    <Button Style="{StaticResource TfIconButtonStyle}" x:Name="ExportMissingBtn" Click="OnExportMissingClick" Padding="15,8" BorderBrush="{ThemeResource TfLineBrush}" Visibility="Collapsed">
+                        <TextBlock Text="导出曲库没有的" FontSize="12.5" Foreground="{ThemeResource TfInk2Brush}" />
+                    </Button>
+                </StackPanel>
+            </StackPanel>
+        </Grid>
+
+        <StackPanel Grid.Row="1" Spacing="12">
+            <ProgressRing x:Name="LoadingRing" IsActive="False" Width="28" Height="28" HorizontalAlignment="Left" />
+            <InfoBar x:Name="ErrorBar" Severity="Error" IsClosable="False" IsOpen="False" />
+            <StackPanel x:Name="AlbumsSection" Spacing="10" Visibility="Collapsed">
+                <Grid>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="专辑" FontSize="18" FontWeight="SemiBold" Foreground="{ThemeResource TfInkBrush}" />
+                        <TextBlock x:Name="AlbumsCountText" FontSize="13" Foreground="{ThemeResource TfInk3Brush}" VerticalAlignment="Bottom" Margin="0,0,0,2" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <Button Style="{StaticResource TfIconButtonStyle}" Tag="-1" Click="OnAlbumsRailStep" Width="30" Height="30" Padding="0" ToolTipService.ToolTip="往前"><controls:MorphIcon Kind="Left" Size="12" /></Button>
+                        <Button Style="{StaticResource TfIconButtonStyle}" Tag="1" Click="OnAlbumsRailStep" Width="30" Height="30" Padding="0" ToolTipService.ToolTip="往后"><controls:MorphIcon Kind="Right" Size="12" /></Button>
+                    </StackPanel>
+                </Grid>
+                <ScrollViewer x:Name="AlbumsScroll" HorizontalScrollMode="Enabled" HorizontalScrollBarVisibility="Hidden" VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled">
+                    <StackPanel x:Name="AlbumsRail" Orientation="Horizontal" Spacing="14" Padding="0,0,0,10" />
+                </ScrollViewer>
+            </StackPanel>
+            <TextBlock x:Name="HotSongsTitle" Text="热门歌曲" FontSize="18" FontWeight="SemiBold" Foreground="{ThemeResource TfInkBrush}" Visibility="Collapsed" />
+            <InfoBar x:Name="DeadBar" Severity="Informational" IsClosable="False" IsOpen="False"
+                     Message="多是会员歌，或者平台下架了，别家也找不到。半天后会再试；点那一首可以去搜别的版本，补进曲库也能放。" />
+            <TextBox x:Name="FilterBox" PlaceholderText="在这里面找" CornerRadius="12" MaxWidth="360" HorizontalAlignment="Left" Width="360" Visibility="Collapsed" TextChanged="OnFilterChanged" />
+        </StackPanel>
+
+        <pages:TrackTableView x:Name="EntriesTable" Grid.Row="2" />
+
+        <Expander x:Name="MissingExpander" Grid.Row="3" Margin="0,0,0,104" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Visibility="Collapsed">
+            <Expander.Header>
+                <TextBlock x:Name="MissingHeader" FontSize="13" Foreground="{ThemeResource TfInk2Brush}" />
+            </Expander.Header>
+            <StackPanel Spacing="6">
+                <TextBlock Text="在线的平台都找不到能放的版本。补进曲库就能放，或者点一首去搜一下。" FontSize="12" Foreground="{ThemeResource TfInk3Brush}" TextWrapping="Wrap" />
+                <StackPanel x:Name="MissingPanel" Spacing="2" />
+            </StackPanel>
+        </Expander>
+    </Grid>
+</Page>

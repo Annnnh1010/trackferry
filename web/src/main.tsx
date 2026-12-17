@@ -1,0 +1,10 @@
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { initTheme } from './theme';
+import './flat';
+import './pwa';
+import App from './App';
+import 'misans/lib/Normal/MiSansVF.min.css';
+import './app.css';
+initTheme();
+createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);

@@ -1,0 +1,36 @@
+#!/bin/bash
+LOG="${TRIM_DATA_SHARE_PATHS%%:*}/运行日志.log"; { [ -n "${TRIM_DATA_SHARE_PATHS:-}" ] && [ -w "${LOG}" ]; } || LOG="${TRIM_PKGVAR}/app.log"  # 和 main 的 pick_log 同一个位置
+# 包里只带这台机器架构的那一份程序（x86 包带 amd64，ARM 包带 arm64）。
+
+say() { [ -z "${TRIM_TEMP_LOGFILE:-}" ] || echo "$*" > "${TRIM_TEMP_LOGFILE}"; }
+
+arch="$(printf '%s' "${TRIM_SYS_ARCH:-$(uname -m)}" | tr 'A-Z' 'a-z')"
+case "${arch}" in
+    x86_64 | amd64 | x86) want=trackferry-amd64; pkg=x86 ;;
+    aarch64 | arm64 | arm) want=trackferry-arm64; pkg=arm ;;
+    *) say "这台设备的 CPU（${arch}）不受支持：TrackFerry 只有 x86_64 与 ARM64 两种。"; exit 1 ;;
+esac
+
+if [ ! -f "${TRIM_APPDEST}/server/${want}" ]; then
+    say "这个安装包不是给这台飞牛的架构（${arch}）用的。请到 GitHub Releases 下载文件名带 -${pkg} 的 fpk 重新安装。"
+    exit 1
+fi
+chmod 755 "${TRIM_APPDEST}/server/${want}" 2>/dev/null
+if [ ! -x "${TRIM_APPDEST}/server/${want}" ]; then
+    say "程序没能设为可执行：server/${want}。请重新下载安装包再装一次。"
+    exit 1
+fi
+
+mkdir -p "${TRIM_PKGVAR}/data/private" 2>/dev/null
+chmod 700 "${TRIM_PKGVAR}/data/private" 2>/dev/null
+OWNER="$(stat -c %u:%g "${TRIM_PKGVAR}" 2>/dev/null)"
+if [ -n "${OWNER}" ] && [ "$(id -u)" = "0" ]; then
+    chown -R "${OWNER}" "${TRIM_PKGVAR}" 2>/dev/null
+fi
+
+# 记下缓存目录，平时起停时 cmd/main 从这里读（见 cmd/main 的 place_cache）。
+printf '%s\n' "${wizard_cache_dir:-}" > "${TRIM_PKGVAR}/cache_dir" 2>/dev/null
+
+echo "$(date '+%Y-%m-%d %H:%M:%S') 安装完成，数据在 ${TRIM_PKGVAR}/data" >> "${LOG}" 2>/dev/null
+
+exit 0

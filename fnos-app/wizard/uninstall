@@ -1,0 +1,27 @@
+[
+  {
+    "stepTitle": "要带走什么",
+    "items": [
+      {
+        "type": "tips",
+        "helpText": "🐟 <b>这条鱼要回水里了</b><br>──────────────<br>🎵 音乐文件不受影响：TrackFerry 从来不复制你的歌，只是去飞牛音乐里读。<br>📁 另设的缓存目录不会被删，不要了可以自己删掉。"
+      },
+      {
+        "type": "radio",
+        "field": "wizard_delete_data",
+        "label": "管理密码、小米账号关联、音箱设置和曲库索引",
+        "initValue": "false",
+        "options": [
+          {
+            "label": "💾 保留，重装后接着用",
+            "value": "false"
+          },
+          {
+            "label": "🧹 一起删掉，全新开始",
+            "value": "true"
+          }
+        ]
+      }
+    ]
+  }
+]

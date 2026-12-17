@@ -1,0 +1,6 @@
+# Baseline Profile：安装时就把这些代码提前编译成机器码。
+# 安装包是直装的，拿不到应用商店下发的云端编译配置；没有这份文件时，
+# 刚装好的头几次打开、第一次进各页都走解释执行，最容易掉帧。
+# 手机端代码量不大，整包提前编译；Compose 等库自带的规则由构建自动合并。
+HSPLcom/trackferry/nativeapp/**->**(**)**
+Lcom/trackferry/nativeapp/**;

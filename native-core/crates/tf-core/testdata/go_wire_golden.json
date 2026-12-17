@@ -1,0 +1,253 @@
+{
+  "client_me": {
+    "can": {
+      "alarm_devices": [],
+      "manage_lists": "some",
+      "settings": false
+    },
+    "experience": {
+      "policy": "local_only",
+      "mode": "local_player",
+      "can_change_mode": false
+    },
+    "server_id": "test-server",
+    "user": {
+      "id": 2,
+      "name": "听众",
+      "role": "member",
+      "username": ""
+    }
+  },
+  "here_list": {
+    "list": "接着随机放",
+    "songs": [
+      {
+        "id": 4201,
+        "title": "夜渡潮声",
+        "artist": "陳奕迅 / 溫嵐",
+        "album": "港湾手记",
+        "album_id": "alb-harbor",
+        "duration_ms": 234500,
+        "format": "flac",
+        "sample_rate": 96000,
+        "bits": 24,
+        "size": 38400123,
+        "cover": "cov-4201",
+        "favorite": true,
+        "added_ms": 1730000000000,
+        "track_no": 3,
+        "disc_no": 1
+      }
+    ]
+  },
+  "library_sync": {
+    "albums": [
+      {
+        "id": "alb-harbor",
+        "name": "港湾手记",
+        "artist": "陳奕迅",
+        "cover": "cov-4201",
+        "tracks": 1,
+        "added_ms": 1730000000000
+      }
+    ],
+    "artists": [
+      {
+        "name": "陈奕迅",
+        "cover": "cov-4201",
+        "tracks": 1,
+        "albums": 1
+      }
+    ],
+    "catalog_tag": "cat-v128-abc",
+    "deleted_playlist_ids": [
+      "local~old"
+    ],
+    "deleted_track_ids": [
+      99
+    ],
+    "full_sync": true,
+    "has_more": false,
+    "latest_version": 128,
+    "next_cursor": 0,
+    "playlists": [
+      {
+        "id": "feiniu~pl-10",
+        "name": "海风常听",
+        "source": "feiniu",
+        "count": 12,
+        "cover": "cov-pl-10",
+        "can_manage": false,
+        "managers": [
+          {
+            "id": 2,
+            "name": "妈妈"
+          }
+        ]
+      }
+    ],
+    "tracks": [
+      {
+        "id": 4201,
+        "title": "夜渡潮声",
+        "artist": "陳奕迅 / 溫嵐",
+        "album": "港湾手记",
+        "album_id": "alb-harbor",
+        "duration_ms": 234500,
+        "format": "flac",
+        "sample_rate": 96000,
+        "bits": 24,
+        "size": 38400123,
+        "cover": "cov-4201",
+        "favorite": true,
+        "added_ms": 1730000000000,
+        "track_no": 3,
+        "disc_no": 1
+      }
+    ],
+    "version": 128
+  },
+  "live_hello": {
+    "flows": [
+      {
+        "device": "测试书房音箱",
+        "device_id": "sp-mock-1",
+        "done": false,
+        "id": 10,
+        "kind": "push",
+        "player": {
+          "at_ms": 1730000097000,
+          "elapsed": 120000,
+          "ours": true,
+          "phase": "playing",
+          "volume": 52
+        },
+        "route": {
+          "album": "晨雾",
+          "artist": "林渡舟",
+          "cover": "cov-online-88",
+          "decision": "takeover",
+          "duration_ms": 269000,
+          "online": "subsonic-1:song-88",
+          "origin": "kw",
+          "source": "subsonic-1",
+          "title": "测试晴空"
+        },
+        "run": {
+          "id": 77,
+          "outcome": "running"
+        }
+      }
+    ],
+    "now_ms": 1730000100000,
+    "pulses": {
+      "sp-mock-1": {
+        "device_id": "sp-mock-1",
+        "name": "测试书房音箱",
+        "state": "listening"
+      }
+    }
+  },
+  "online_candidate": {
+    "source": "subsonic-1",
+    "origin": "tx",
+    "key": "subsonic-1:song-88",
+    "title": "测试晴空",
+    "artist": "林渡舟",
+    "duration_ms": 269000,
+    "restricted": false,
+    "note": "FLAC 无损",
+    "album": "晨雾",
+    "cover": "cov-online-88"
+  },
+  "online_shelf_page": {
+    "items": [
+      {
+        "albums": 43,
+        "cover": "cov-art-1",
+        "id": "art-mock-1",
+        "kind": "artist",
+        "name": "林渡舟",
+        "origin": "tx",
+        "songs": 0,
+        "source": "subsonic-1"
+      }
+    ],
+    "more": true,
+    "page": 1,
+    "total": 178
+  },
+  "playlists_envelope": {
+    "playlists": [
+      {
+        "from": "飞牛音乐",
+        "guid": "feiniu~pl-10",
+        "local": false,
+        "name": "海风常听",
+        "read_only": false,
+        "trackCount": 12
+      }
+    ],
+    "sources": [
+      {
+        "can_create": true,
+        "id": "local",
+        "name": "TrackFerry 本地"
+      },
+      {
+        "can_create": true,
+        "id": "feiniu",
+        "name": "飞牛音乐"
+      }
+    ]
+  },
+  "song_tech": {
+    "bits": 24,
+    "brand": "subsonic",
+    "format": "flac",
+    "kbps": 1024,
+    "known": true,
+    "label": "FLAC 24bit 44.1kHz",
+    "origin": "server",
+    "origin_name": "曲库",
+    "sample_rate": 44100,
+    "source": "subsonic-1",
+    "tier": "hires",
+    "upstream": "kw"
+  },
+  "speaker_control": {
+    "aside": false,
+    "count": 501,
+    "list": "接着随机放",
+    "mode": "shuffle",
+    "volume": 52
+  },
+  "speaker_queue": {
+    "aside": false,
+    "left": 441,
+    "list": "接着随机放",
+    "mode": "shuffle",
+    "songs": [
+      {
+        "artist": "陳奕迅 / 溫嵐",
+        "at": 1,
+        "automatic": true,
+        "duration_ms": 234500,
+        "id": 4201,
+        "title": "夜渡潮声"
+      }
+    ],
+    "total": 501,
+    "wishes": [
+      {
+        "artist": "林渡舟",
+        "duration_ms": 210000,
+        "online": "subsonic-1:song-88",
+        "origin": "kw",
+        "source": "subsonic-1",
+        "title": "测试下一首",
+        "wish": 7
+      }
+    ]
+  }
+}

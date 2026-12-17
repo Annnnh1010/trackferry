@@ -1,0 +1,14 @@
+[
+  {"name":"reset","request":{"op":"reset","ids":["a","b","a"],"index":2,"seed":-1},"expected":{"current":2,"position":2}},
+  {"name":"move repeated","request":{"op":"move","from":2,"to":0},"expected":{"current":0,"position":0}},
+  {"name":"remove one occurrence","request":{"op":"remove","index":1,"keep_one":true},"expected":{"current":0,"position":1}},
+  {"name":"next","request":{"op":"insert","id":"c","next":true,"unique":true},"expected":{"current":0,"position":1}},
+  {"name":"unique","request":{"op":"insert","id":"c","next":true,"unique":true},"expected":{"current":0,"position":-1}},
+  {"name":"select","request":{"op":"select","index":1},"expected":{"current":1,"position":1}},
+  {"name":"next index","request":{"op":"navigate","mode":0,"flags":1,"previous":false},"expected":{"current":1,"position":2}},
+  {"name":"update","request":{"op":"refresh_id","index":1,"id":"d"},"expected":{"current":1,"position":1}},
+  {"name":"append","request":{"op":"append_unique","additions":["d","c","c"]},"expected":{"current":1,"position":-1,"appended":[1]}},
+  {"name":"jump","request":{"op":"play_or_append","id":"c"},"expected":{"current":3,"position":3}},
+  {"name":"arrange back in order","request":{"op":"arrange","shuffle":false},"expected":{"current":3,"position":3,"order":[0,1,2,3]}},
+  {"name":"reject malformed","request":{"op":"select"},"error":true}
+]

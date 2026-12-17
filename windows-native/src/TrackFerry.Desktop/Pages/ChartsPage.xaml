@@ -1,0 +1,146 @@
+<Page
+    x:Class="TrackFerry.Desktop.Pages.ChartsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:TrackFerry.Desktop.Controls"
+    Background="Transparent">
+
+    <!-- 顶部切换和左侧焦点栏固定，只滚右边的榜单（同网页 bd-side 的 sticky） -->
+    <Grid Padding="32,10,32,0" RowSpacing="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+            <!-- 1:1 Web bd-head：第一行平台切换（带真实原厂图标） + 第二行榜单切换（带曲库命中数） -->
+            <StackPanel Spacing="10">
+                <StackPanel x:Name="PlatformsBar" Orientation="Horizontal" Spacing="8" />
+                <StackPanel x:Name="ChartsBar" Orientation="Horizontal" Spacing="8" />
+            </StackPanel>
+
+            <!-- 1:1 Web bd-sheet：左焦（bd-side） + 右榜（bd-main） -->
+            <Grid Grid.Row="1" ColumnSpacing="32">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="312" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- 左侧焦点栏：悬停右侧任意行即时联动大图与排名 -->
+                <ScrollViewer VerticalScrollBarVisibility="Hidden">
+                <StackPanel Spacing="16" VerticalAlignment="Top" Padding="0,0,0,112">
+                    <!-- 焦点大图 + 排名大角标 -->
+                    <Grid Width="312" Height="312" CornerRadius="20">
+                        <Border
+                            CornerRadius="20"
+                            Background="{ThemeResource TfElevatedBrush}"
+                            BorderBrush="{ThemeResource TfLineBrush}"
+                            BorderThickness="1">
+                            <Grid CornerRadius="19">
+                                <Image x:Name="FocusCoverImage" Stretch="UniformToFill" />
+                            </Grid>
+                        </Border>
+                        <Border
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Top"
+                            Margin="14"
+                            Padding="11,4"
+                            CornerRadius="12"
+                            Background="#B8121619">
+                            <TextBlock x:Name="FocusRankText" Text="01" FontSize="18" FontWeight="Bold" Foreground="White" />
+                        </Border>
+                    </Grid>
+
+                    <!-- 焦点歌名 + 歌手 + 播放主钮 -->
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Spacing="3" VerticalAlignment="Center">
+                            <TextBlock x:Name="FocusTitleText" Text="" FontSize="17" FontWeight="Bold" TextTrimming="CharacterEllipsis" Foreground="{ThemeResource TfInkBrush}" />
+                            <TextBlock x:Name="FocusArtistText" Text="" FontSize="13" TextTrimming="CharacterEllipsis" Foreground="{ThemeResource TfInk2Brush}" />
+                        </StackPanel>
+                        <Button Style="{StaticResource TfPlayButtonStyle}"
+                            Grid.Column="1"
+                            Click="OnPlayFocusedTrackClick"
+                            Width="40"
+                            Height="40"
+                            ToolTipService.ToolTip="从这首歌开始放">
+                            <controls:MorphIcon Kind="Play" Size="14" />
+                        </Button>
+                    </Grid>
+
+                    <!-- 1:1 Web bd-stats 四项统计：在榜 / 曲库有 / 平台有 / 放不了 -->
+                    <Border CornerRadius="14" Background="{ThemeResource TfElevatedBrush}" BorderBrush="{ThemeResource TfLineBrush}" BorderThickness="1" Padding="14,12">
+                        <Grid ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="在榜" FontSize="11" Foreground="{ThemeResource TfInk3Brush}" />
+                                <TextBlock x:Name="StatTotalText" Text="0" FontSize="17" FontWeight="Bold" Foreground="{ThemeResource TfInkBrush}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="2">
+                                <TextBlock Text="曲库有" FontSize="11" Foreground="{ThemeResource TfInk3Brush}" />
+                                <TextBlock x:Name="StatLibraryText" Text="0" FontSize="17" FontWeight="Bold" Foreground="{ThemeResource TfStoneBrush}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Spacing="2">
+                                <TextBlock Text="平台有" FontSize="11" Foreground="{ThemeResource TfInk3Brush}" />
+                                <TextBlock x:Name="StatOnlineText" Text="0" FontSize="17" FontWeight="Bold" Foreground="{ThemeResource TfInkBrush}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="3" Spacing="2">
+                                <TextBlock Text="放不了" FontSize="11" Foreground="{ThemeResource TfInk3Brush}" />
+                                <TextBlock x:Name="StatNoneText" Text="0" FontSize="17" FontWeight="Bold" Foreground="{ThemeResource TfInk3Brush}" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- 1:1 Web bd-acts：播放全榜 + 存成歌单 -->
+                    <Grid ColumnSpacing="10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Button Style="{StaticResource TfPrimaryButtonStyle}"
+                            x:Name="PlayAllChartBtn"
+                            Click="OnPlayAllChartClick"
+                            HorizontalAlignment="Stretch">
+                            <StackPanel Orientation="Horizontal" Spacing="7" HorizontalAlignment="Center">
+                                <controls:MorphIcon Kind="Play" Size="11" />
+                                <TextBlock x:Name="PlayAllChartLabel" Text="播放全榜" FontSize="13" />
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource TfSecondaryButtonStyle}"
+                            Grid.Column="1"
+                            x:Name="SaveAsPlaylistBtn"
+                            Content="存成歌单"
+                            Click="OnSaveChartAsPlaylistClick"
+                            FontSize="13"
+                            Foreground="{ThemeResource TfInkBrush}" />
+                    </Grid>
+
+                    <!-- 更新时间与平台说明 -->
+                    <StackPanel Spacing="6">
+                        <TextBlock x:Name="ChartWhenText" Text="网易云 · 刚刚更新" FontSize="12" Foreground="{ThemeResource TfInk3Brush}" TextWrapping="Wrap" />
+                        <TextBlock x:Name="ChartNoteText" Text="" FontSize="11.5" Foreground="{ThemeResource TfInk3Brush}" TextWrapping="Wrap" Visibility="Collapsed" />
+                    </StackPanel>
+                </StackPanel>
+                </ScrollViewer>
+
+                <!-- 右侧榜单曲目流（bd-main） -->
+                <ScrollViewer Grid.Column="1" x:Name="ChartRowsScroller" VerticalScrollBarVisibility="Auto">
+                <StackPanel Spacing="12" Padding="0,0,12,112">
+                    <!-- 筛选胶囊：全榜 | 只看曲库有的 -->
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button x:Name="FilterAllBtn" Content="全榜" Click="OnFilterAllClick" CornerRadius="11" Padding="14,5" FontSize="12.5" BorderThickness="1" />
+                        <Button x:Name="FilterLibraryBtn" Content="只看曲库有的" Click="OnFilterLibraryClick" CornerRadius="11" Padding="14,5" FontSize="12.5" BorderThickness="1" />
+                    </StackPanel>
+
+                    <StackPanel x:Name="ChartRowsStack" Spacing="2" />
+                </StackPanel>
+                </ScrollViewer>
+            </Grid>
+    </Grid>
+</Page>

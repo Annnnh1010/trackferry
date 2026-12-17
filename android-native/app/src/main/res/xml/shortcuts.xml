@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="experience"
+        android:enabled="true"
+        android:icon="@drawable/trackferry_icon"
+        android:shortcutShortLabel="@string/experience_shortcut_short"
+        android:shortcutLongLabel="@string/experience_shortcut_long">
+        <intent
+            android:action="com.trackferry.nativeapp.OPEN_EXPERIENCE"
+            android:targetPackage="com.trackferry.app"
+            android:targetClass="com.trackferry.nativeapp.MainActivity" />
+    </shortcut>
+</shortcuts>

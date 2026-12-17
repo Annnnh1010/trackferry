@@ -1,0 +1,14 @@
+{
+  "name": "trackferry-windows-icons",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate": "node generate.mjs",
+    "test": "node generate.mjs --check"
+  },
+  "devDependencies": {
+    "morphicons": "2.0.2",
+    "react": "19.2.0",
+    "react-dom": "19.2.0"
+  }
+}

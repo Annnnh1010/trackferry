@@ -1,0 +1,14 @@
+#!/bin/bash
+
+CMD="$(dirname "$0")/main"
+LOG="${TRIM_DATA_SHARE_PATHS%%:*}/运行日志.log"; { [ -n "${TRIM_DATA_SHARE_PATHS:-}" ] && [ -w "${LOG}" ]; } || LOG="${TRIM_PKGVAR}/app.log"  # 和 main 的 pick_log 同一个位置
+
+printf '%s\n' "${wizard_cache_dir:-}" > "${TRIM_PKGVAR}/cache_dir" 2>/dev/null
+echo "$(date '+%Y-%m-%d %H:%M:%S') 设置已保存：缓存目录=${wizard_cache_dir:-（应用数据目录）}" >> "${LOG}" 2>/dev/null
+
+# 只有原本在运行才重启；用户停着应用改设置，就让它继续停着。
+if bash "${CMD}" status >/dev/null 2>&1; then
+    bash "${CMD}" restart >> "${LOG}" 2>&1 || exit 1
+fi
+
+exit 0

@@ -1,0 +1,179 @@
+/* 音乐闹钟 & 带屏默认封面样式：严格延续 TrackFerry 深海磨砂玻璃与暖琥珀金质感 */
+.spk-tabs { max-width: 280px; margin: -12px 0 24px; }
+.spk-tabs .sides { margin-top: 0; }
+@media (max-width: 720px) {
+  .spk-tabs { max-width: none; margin: 0 0 18px; }
+}
+.spk-cover-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.spk-cover-row input { flex: 1 1 160px; min-height: 38px; padding: 0 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--well); color: var(--ink); font-variant-numeric: tabular-nums; }
+.spk-cover-row input:focus { outline: none; border-color: var(--stone); }
+
+.alarms-wrap { display: grid; gap: 16px; }
+
+.alarm-list { display: grid; gap: 12px; }
+.alarm-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 14px 22px;
+  align-items: center;
+  padding: 20px 24px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgb(var(--ink-rgb) / .04), rgb(var(--ink-rgb) / 0) 70%), var(--panel);
+  box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / .07), 0 4px 20px -12px rgb(var(--shadow-rgb) / .45);
+  transition: box-shadow .25s var(--out), opacity .25s;
+}
+.alarm-card.off { opacity: .62; }
+.alarm-card.ringing {
+  box-shadow: inset 0 0 0 1.5px rgb(var(--stone-rgb) / .55), 0 0 28px -8px rgb(var(--stone-rgb) / .35);
+}
+
+.alarm-clock { display: grid; gap: 4px; min-width: 112px; }
+.alarm-time { font-size: 38px; line-height: 1; font-weight: 380; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--ink); }
+.alarm-repeat { font-size: 12.5px; color: var(--stone); }
+.alarm-card.off .alarm-repeat { color: var(--ink3); }
+
+.alarm-mid { display: grid; gap: 5px; min-width: 0; }
+.alarm-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.alarm-title b { font-size: 16px; font-weight: 500; }
+.alarm-pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px; font-size: 12px; background: rgb(var(--ink-rgb) / .09); color: var(--ink2); }
+.alarm-pill.ring { background: rgb(var(--stone-rgb) / .18); color: var(--stone); }
+.alarm-pill.ok { background: rgb(var(--ok-rgb) / .14); color: var(--ok); }
+.alarm-pill.bad { background: rgb(var(--bad-rgb) / .15); color: var(--bad); }
+
+.alarm-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; color: var(--ink2); }
+.alarm-next { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.alarm-next span { font-size: 12px; padding: 2px 8px; border-radius: 5px; background: var(--well); color: var(--ink3); font-variant-numeric: tabular-nums; }
+.alarm-next span em { font-style: normal; color: var(--stone); margin-left: 4px; }
+
+.alarm-side { display: flex; align-items: center; gap: 10px; }
+.alarm-active-bar {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgb(var(--stone-rgb) / .11);
+  border: 1px solid rgb(var(--stone-rgb) / .26);
+}
+.alarm-active-bar span { font-size: 13.5px; color: var(--ink); }
+.alarm-active-acts { display: flex; gap: 8px; }
+
+/* 闹钟编辑抽屉：与原厂 .spk-sheet 严格统一 24px 水平边距 */
+dialog.sheet.alarm-sheet .sheet-body { padding: 8px 24px 24px; }
+@media (min-width: 761px) {
+  dialog.sheet.alarm-sheet { width: min(620px, 92vw); max-width: 620px; }
+}
+.alarm-form { display: grid; gap: 18px; }
+.alarm-time-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: end; }
+.alarm-time-picks { display: inline-flex; align-items: center; gap: 6px; }
+.alarm-time-picks .choose { width: 78px; }
+.alarm-time-picks .pick-btn { width: 100%; min-height: 44px; justify-content: space-between; font-variant-numeric: tabular-nums; font-size: 16px; }
+.alarm-time-sep { color: var(--ink3); font-weight: 600; font-size: 17px; }
+
+.alarm-field { display: grid; gap: 8px; }
+.alarm-field > span { font-size: 13px; color: var(--ink2); }
+.alarm-field input[type="text"],
+.alarm-field input[type="number"] {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--well);
+  color: var(--ink);
+}
+.alarm-field input:focus { outline: none; border-color: var(--stone); }
+.alarm-field .choose { width: 100%; }
+.alarm-field .pick-btn { width: 100%; justify-content: space-between; min-height: 44px; }
+
+.alarm-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.alarm-chip {
+  min-height: 36px;
+  padding: 0 13px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgb(var(--ink-rgb) / .05);
+  color: var(--ink2);
+  font-size: 13px;
+  transition: background .18s, border-color .18s, color .18s;
+}
+.alarm-chip:hover { color: var(--ink); background: rgb(var(--ink-rgb) / .12); }
+.alarm-chip.on { background: var(--stone); border-color: var(--stone); color: var(--ink-on-stone); font-weight: 520; }
+
+.alarm-days { display: flex; gap: 6px; flex-wrap: wrap; }
+.alarm-day {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: rgb(var(--ink-rgb) / .05);
+  color: var(--ink2);
+  font-size: 13px;
+  display: grid;
+  place-items: center;
+  transition: background .18s, border-color .18s, color .18s;
+}
+.alarm-day.on { background: var(--stone); border-color: var(--stone); color: var(--ink-on-stone); font-weight: 560; }
+
+.alarm-preview {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--well);
+  border: 1px solid rgb(var(--ink-rgb) / .07);
+}
+.alarm-preview small { color: var(--ink3); }
+.alarm-preview-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.alarm-preview-item { padding: 4px 10px; border-radius: 6px; background: rgb(var(--ink-rgb) / .07); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.alarm-preview-item em { font-style: normal; color: var(--stone); margin-left: 5px; }
+
+.alarm-search-box { display: flex; gap: 8px; }
+.alarm-search-box input { flex: 1; }
+.alarm-hits { display: grid; gap: 6px; max-height: 210px; overflow: auto; padding-right: 2px; }
+.alarm-hit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgb(var(--ink-rgb) / .04);
+  text-align: left;
+  transition: border-color .18s, background .18s;
+}
+.alarm-hit:hover { background: rgb(var(--ink-rgb) / .1); }
+.alarm-hit.picked { border-color: var(--stone); background: rgb(var(--stone-rgb) / .12); }
+.alarm-hit-main { display: grid; min-width: 0; }
+.alarm-hit-main b { font-size: 13.5px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.alarm-hit-main small { font-size: 12px; color: var(--ink3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.alarm-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.alarm-check { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border-radius: 8px; background: var(--well); }
+.alarm-check span { display: grid; }
+.alarm-check small { color: var(--ink3); font-size: 12px; }
+
+.alarm-form-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+.alarm-form-foot-r { display: flex; gap: 8px; margin-left: auto; }
+
+@media (max-width: 720px) {
+  dialog.sheet.alarm-sheet .sheet-body { padding: 6px 20px calc(20px + env(safe-area-inset-bottom)); }
+  .alarm-card { grid-template-columns: minmax(0, 1fr) auto; padding: 16px 18px; }
+  .alarm-clock { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 12px; }
+  .alarm-side { grid-column: 1 / -1; justify-content: flex-end; padding-top: 8px; border-top: 1px solid var(--line); }
+  .alarm-time-row { grid-template-columns: 1fr; }
+  .alarm-grid-2 { grid-template-columns: 1fr; }
+  .alarm-field input[type="text"],
+  .alarm-field input[type="number"],
+  .spk-cover-row input { min-height: 44px; font-size: 16px; }
+  .alarm-day { width: 42px; height: 42px; }
+}
+.alarm-cal { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 4px; }
+.alarm-cal > span { min-width: 0; }
+.alarm-cal small { display: block; margin-top: 4px; }
+.alarm-cal .btn { flex: none; }

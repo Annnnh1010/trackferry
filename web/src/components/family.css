@@ -1,0 +1,147 @@
+/* 家庭成员：卡片里的成员列表、成员大弹窗、闹钟授权总表 */
+
+.fam-empty { padding: 10px 2px; }
+
+/* 小标签：管理员 / 成员 / 已停用 / 这台 */
+.fam-sheet .tag { font-style: normal; font-size: 11.5px; font-weight: 560; line-height: 1; padding: 4px 8px; border-radius: 99px; background: rgb(var(--ink-rgb) / .08); color: var(--ink2); }
+.fam-sheet .tag.admin { background: rgb(var(--stone-rgb) / .2); color: var(--stone); }
+.fam-sheet .tag.off { background: rgb(var(--bad-rgb) / .14); color: var(--bad); }
+
+/* 头像 */
+
+/* 弹窗：材质沿用系统 .sheet.glass（--sheet-bg 与同样的模糊、描边），这里只管尺寸和排版 */
+.sheet.fam-sheet { display: flex; }
+.fam-sheet .sheet-in { display: flex; flex-direction: column; min-height: 0; width: 100%; }
+.fam-sheet .sheet-head { padding-inline: 26px 16px; }
+.fam-sheet .sheet-body { flex: 1 1 auto; min-height: 0; padding: 2px 26px 24px; }
+.sheet.fam-grants-sheet { width: min(720px, calc(100vw - 32px)); max-height: min(88svh, 860px); }
+
+/* 管理大弹窗：左栏成员，右栏详情，两栏各自滚动 */
+.sheet.fam-manager { width: min(1000px, calc(100vw - 48px)); height: min(780px, calc(100svh - 64px)); max-height: none; }
+.fam-manager .sheet-body { display: flex; overflow: hidden; padding: 0; }
+.fam-shell { flex: 1; min-height: 0; display: grid; grid-template-columns: 280px minmax(0, 1fr); }
+.fam-nav { min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 14px; padding: 4px 14px 20px 18px; border-right: 1px solid rgb(var(--ink-rgb) / .08); }
+.fam-nav-group { display: grid; gap: 2px; }
+.fam-nav-tools { margin-top: auto; padding-top: 12px; border-top: 1px solid rgb(var(--ink-rgb) / .08); }
+.fam-nav-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 58px; padding: 8px 10px; border: 0; border-radius: 14px; background: none; color: var(--ink); text-align: left; cursor: pointer; transition: background .2s; }
+.fam-nav-item:hover { background: rgb(var(--ink-rgb) / .06); }
+.fam-nav-item.on { background: rgb(var(--ink-rgb) / .1); box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / .08); }
+.fam-nav-item:focus-visible { outline: 2px solid var(--stone); outline-offset: -2px; }
+.fam-nav-item.off { opacity: .6; }
+.fam-nav-icon { flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: rgb(var(--ink-rgb) / .08); color: var(--ink2); }
+.fam-nav-text { display: grid; gap: 2px; min-width: 0; }
+.fam-nav-text b { display: flex; align-items: center; gap: 6px; font-size: 14.5px; font-weight: 580; white-space: nowrap; overflow: hidden; }
+.fam-nav-text small { color: var(--ink3); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fam-main { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 28px 28px; }
+.fam-back { display: none; }
+.fam-actions { display: flex; justify-content: flex-end; }
+.fam-actions .btn { min-height: 44px; }
+
+/* 设置页卡片里的摘要：头像叠在一起，点开大弹窗 */
+.fam-summary { width: 100%; display: flex; align-items: center; gap: 14px; padding: 12px 14px; border: 0; border-radius: 16px; background: rgb(var(--ink-rgb) / .045); color: var(--ink); text-align: left; cursor: pointer; transition: background .2s, transform .35s cubic-bezier(.3, 1.5, .5, 1); }
+.fam-summary:hover { background: rgb(var(--ink-rgb) / .08); }
+.fam-summary:active { transform: scale(.99); }
+.fam-summary-text { display: grid; gap: 3px; min-width: 0; }
+.fam-summary-text b { font-size: 15px; font-weight: 580; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fam-summary-text small { color: var(--ink3); font-size: 13px; }
+
+.fam-hero { display: flex; align-items: center; gap: 16px; padding: 4px 0 18px; }
+.fam-hero > div { display: grid; gap: 4px; min-width: 0; }
+.fam-hero b { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 21px; line-height: 1.25; }
+.fam-hero b > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fam-hero small { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; color: var(--ink3); font-size: 13.5px; }
+.fam-hero small .mono { color: var(--ink2); }
+
+/* 分页签 */
+.fam-tabs { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: rgb(var(--ink-rgb) / .06); margin-bottom: 16px; overflow-x: auto; scrollbar-width: none; }
+.fam-tabs::-webkit-scrollbar { display: none; }
+.fam-tabs button { flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 0 14px; border: 0; border-radius: 10px; background: none; color: var(--ink2); font-size: 14.5px; font-weight: 540; cursor: pointer; transition: background .2s, color .2s; }
+.fam-tabs button:hover { color: var(--ink); }
+.fam-tabs button[aria-selected="true"] { background: var(--panel-focus, rgb(var(--ink-rgb) / .12)); color: var(--ink-bright); box-shadow: 0 1px 3px rgb(var(--shadow-rgb) / .18), inset 0 0 0 1px rgb(var(--ink-rgb) / .08); }
+.fam-tabs small { min-width: 20px; padding: 1px 6px; border-radius: 99px; background: rgb(var(--ink-rgb) / .1); color: var(--ink2); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.fam-tabs button[aria-selected="true"] small { background: rgb(var(--stone-rgb) / .22); color: var(--stone); }
+
+.fam-msg { margin: -6px 0 12px; }
+.fam-pane { animation: fam-in .3s var(--out) both; }
+@keyframes fam-in { from { opacity: 0; transform: translateY(6px); } }
+
+.fam-sections { display: grid; gap: 12px; }
+.fam-sec { display: grid; gap: 8px; padding: 16px 18px; border-radius: 16px; background: rgb(var(--ink-rgb) / .045); }
+.fam-sec h3 { margin: 0; font-size: 15px; font-weight: 600; }
+.fam-sec p { margin: 0; font-size: 13px; line-height: 1.55; }
+.fam-row-sec { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; }
+.fam-row-sec > div { display: grid; gap: 6px; }
+.fam-danger { box-shadow: inset 0 0 0 1px rgb(var(--bad-rgb) / .22); background: rgb(var(--bad-rgb) / .05); }
+.fam-del { color: var(--bad); padding-inline: 0; }
+.fam-lead { margin: 0 0 4px; font-size: 13.5px; line-height: 1.6; }
+.fam-note { margin: 4px 0 0; font-size: 12.5px; line-height: 1.55; }
+
+.fam-inline { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.fam-inline > input, .fam-inline > .fam-pwd { flex: 1 1 220px; min-width: 0; }
+.fam-pwd { position: relative; display: flex; align-items: center; }
+.fam-pwd input { flex: 1; min-width: 0; padding-right: 64px; }
+.fam-pwd .btn { position: absolute; right: 4px; }
+
+.fam-search { width: 100%; }
+
+/* 开关列表：歌单、音箱、设备 */
+.fam-opts { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; border-radius: 16px; overflow: hidden; }
+.fam-opts li { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 60px; padding: 10px 16px; background: rgb(var(--ink-rgb) / .045); }
+.fam-opts li > div { display: grid; gap: 3px; min-width: 0; }
+.fam-opts b { font-size: 15px; font-weight: 540; }
+.fam-opts small { color: var(--ink3); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fam-opts .switch { flex: none; }
+
+.fam-bulk { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 4px; color: var(--ink2); font-size: 13.5px; }
+
+/* 添加成员表单 */
+.fam-form { display: grid; gap: 14px; }
+.fam-form .field small { font-size: 12.5px; }
+
+/* 闹钟授权总表 */
+.fam-grid-wrap { overflow-x: auto; border-radius: 16px; background: rgb(var(--ink-rgb) / .04); }
+.fam-grid { width: 100%; border-collapse: collapse; font-size: 14px; }
+.fam-grid th, .fam-grid td { padding: 12px 14px; text-align: center; border-bottom: 1px solid rgb(var(--ink-rgb) / .07); }
+.fam-grid tbody tr:last-child th, .fam-grid tbody tr:last-child td { border-bottom: 0; }
+.fam-grid thead th { font-weight: 560; color: var(--ink2); vertical-align: bottom; }
+.fam-grid thead th:not(:first-child) { min-width: 84px; }
+.fam-grid thead th span { display: block; font-size: 13px; white-space: nowrap; }
+.fam-grid th[scope="row"], .fam-grid thead th:first-child { text-align: left; }
+.fam-grid th[scope="row"] { display: grid; gap: 2px; font-weight: 400; }
+.fam-grid th[scope="row"] b { font-weight: 540; white-space: nowrap; }
+.fam-grid th[scope="row"] small { color: var(--ink3); font-size: 12px; }
+.fam-grid tbody tr:hover { background: rgb(var(--ink-rgb) / .035); }
+
+.fam-check { position: relative; display: inline-grid; place-items: center; width: 28px; height: 28px; cursor: pointer; }
+.fam-check input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.fam-check span { width: 22px; height: 22px; border-radius: 7px; box-shadow: inset 0 0 0 1.5px rgb(var(--ink-rgb) / .3); transition: background .2s, box-shadow .2s; }
+.fam-check input:checked + span { background: var(--stone) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px no-repeat; box-shadow: none; }
+.fam-check input:focus-visible + span { outline: 2px solid var(--stone); outline-offset: 2px; }
+.fam-check input:disabled + span { opacity: .5; }
+
+@media (max-width: 760px) {
+  .sheet.fam-manager { width: auto; height: 90svh; }
+  .sheet.fam-grants-sheet { width: auto; max-height: 90svh; }
+  .fam-sheet .sheet-body { padding: 2px 18px calc(20px + env(safe-area-inset-bottom)); }
+  .fam-manager .sheet-body { padding: 0; }
+  .fam-sheet .sheet-head { padding-inline: 24px 14px; }
+  /* 手机：一层一层进，列表和详情不并排 */
+  .fam-shell { grid-template-columns: minmax(0, 1fr); }
+  .fam-nav { border-right: 0; padding: 4px 14px calc(20px + env(safe-area-inset-bottom)); }
+  .fam-shell:not(.at-home) .fam-nav { display: none; }
+  .fam-shell.at-home .fam-main { display: none; }
+  .fam-main { padding: 0 18px calc(24px + env(safe-area-inset-bottom)); }
+  .fam-back { display: inline-flex; align-items: center; gap: 4px; margin: 0 0 6px -6px; padding: 8px 6px; border: 0; background: none; color: var(--stone); font-size: 14.5px; font-weight: 540; cursor: pointer; }
+  .fam-tabs button { padding: 0 10px; font-size: 14px; }
+  .fam-sec { padding: 14px; }
+  .fam-opts li { padding: 10px 14px; }
+  .fam-actions .btn { flex: 1; justify-content: center; border-radius: 23px; }
+}
+
+/* 弹窗里不在 .field 里的输入框，照 .field input 的样子 */
+.fam-inline input, .fam-pwd input, .fam-search { min-height: 46px; border: 1px solid var(--line); border-radius: 12px; padding: 0 14px; background: var(--well); color: var(--ink); font-size: 15.5px; }
+.fam-inline input:focus, .fam-pwd input:focus, .fam-search:focus { outline: 2px solid var(--stone); border-color: transparent; }
+.fam-inline input::placeholder, .fam-pwd input::placeholder, .fam-search::placeholder { color: var(--ink3); }
+.fam-sheet .field input { border-radius: 12px; }
+.fam-pwd input { padding-right: 64px; }
+.fam-inline .btn { min-height: 44px; }

@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>12.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\TrackFerry.CoreBridge\TrackFerry.CoreBridge.csproj" />
+    <Compile Include="..\..\src\TrackFerry.Desktop\Controls\IconMotion.cs" Link="Controls\IconMotion.cs" />
+    <Compile Include="..\..\src\TrackFerry.Desktop\Controls\FramePacer.cs" Link="Controls\FramePacer.cs" />
+    <Compile Include="..\..\src\TrackFerry.Desktop\Controls\IconAction.cs" Link="Controls\IconAction.cs" />
+    <Compile Include="..\..\src\TrackFerry.Desktop\Controls\IconPaths.g.cs" Link="Controls\IconPaths.g.cs" />
+    <Compile Include="..\..\src\TrackFerry.Desktop\Services\WindowMaterial.cs" Link="Services\WindowMaterial.cs" />
+    <Compile Include="..\..\src\TrackFerry.Desktop\Services\StageStyles.cs" Link="Services\StageStyles.cs" />
+  </ItemGroup>
+</Project>

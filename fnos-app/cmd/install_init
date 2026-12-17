@@ -1,0 +1,14 @@
+#!/bin/bash
+
+arch="$(printf '%s' "${TRIM_SYS_ARCH:-$(uname -m)}" | tr 'A-Z' 'a-z')"
+case "${arch}" in
+    x86_64 | amd64 | x86 | aarch64 | arm64 | arm) ;;
+    *)
+        msg="这台设备的 CPU（${arch}）不受支持：TrackFerry 只有 x86_64 与 ARM64 两种。"
+        [ -z "${TRIM_TEMP_LOGFILE:-}" ] || echo "${msg}" > "${TRIM_TEMP_LOGFILE}"
+        exit 1
+        ;;
+esac
+
+# 安装和改设置共用同一套缓存目录检查。
+exec bash "$(dirname "$0")/config_init"

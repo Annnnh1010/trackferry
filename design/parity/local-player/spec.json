@@ -1,0 +1,64 @@
+{
+  "viewport": {
+    "width": 412,
+    "height": 915
+  },
+  "elements": {
+    "listen.home.source": {
+      "page": "home",
+      "x": 18,
+      "y": 785,
+      "w": 86,
+      "h": 44
+    },
+    "listen.home.timer": {
+      "page": "home",
+      "x": 317,
+      "y": 785,
+      "w": 44,
+      "h": 44
+    },
+    "listen.home.history": {
+      "page": "home",
+      "x": 361,
+      "y": 785,
+      "w": 44,
+      "h": 44
+    },
+    "listen.search.history": {
+      "page": "search",
+      "x": 271,
+      "y": 22,
+      "w": 123,
+      "h": 44
+    },
+    "listen.library.random": {
+      "page": "library",
+      "x": 271,
+      "y": 24,
+      "w": 123,
+      "h": 44
+    },
+    "listen.more.settings": {
+      "page": "more",
+      "x": 18,
+      "y": 173,
+      "w": 376,
+      "h": 72
+    },
+    "listen.mode.local": {
+      "page": "experience",
+      "x": 18,
+      "y": 701,
+      "w": 376,
+      "h": 64
+    },
+    "listen.mode.save": {
+      "page": "experience",
+      "x": 308,
+      "y": 845,
+      "w": 74,
+      "h": 44
+    }
+  }
+}

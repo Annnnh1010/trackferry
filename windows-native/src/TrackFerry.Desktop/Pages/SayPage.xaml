@@ -1,0 +1,142 @@
+<Page
+    x:Class="TrackFerry.Desktop.Pages.SayPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Background="Transparent">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel HorizontalAlignment="Stretch" Spacing="24" Padding="32,8,32,116">
+            <!-- 1. 真实曲库口令拼句舞台（对应 Web Say.tsx 顶部场景） -->
+            <Border CornerRadius="20" Background="{ThemeResource TfElevatedBrush}" BorderBrush="{ThemeResource TfLineBrush}" BorderThickness="1" Padding="28,24">
+                <StackPanel Spacing="18">
+                    <Grid>
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="小爱同学" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource TfStoneBrush}" />
+                            <TextBlock Text="按你曲库里的真实曲目，示范怎么说最顺口" FontSize="12" Foreground="{ThemeResource TfInk3Brush}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right" VerticalAlignment="Center" x:Name="WayTabsPanel" />
+                    </Grid>
+
+                    <!-- 带角色标注（口令 / 歌手 / 歌名）的大字口令句 -->
+                    <StackPanel x:Name="SentencePartsPanel" Orientation="Horizontal" Spacing="6" Margin="0,4,0,2" />
+
+                    <Grid>
+                        <StackPanel Spacing="4" VerticalAlignment="Center">
+                            <TextBlock x:Name="WayNoteText" Text="连歌手带歌名，最不容易找错" FontSize="13" Foreground="{ThemeResource TfInk2Brush}" TextWrapping="Wrap" />
+                            <TextBlock x:Name="WayRouteResultText" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource TfStoneBrush}" Visibility="Collapsed" TextWrapping="Wrap" />
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <TextBlock Text="不会出声" FontSize="11.5" Foreground="{ThemeResource TfInk3Brush}" VerticalAlignment="Center" />
+                            <Button Style="{StaticResource TfPrimaryButtonStyle}" x:Name="TestWayBtn" Click="OnTestWayClick">
+                                <TextBlock Text="看看会放什么" FontSize="12.5" FontWeight="SemiBold" />
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- 2. 当场口令解析器（对应 Web Talk 组件） -->
+            <Border CornerRadius="18" Background="{ThemeResource TfElevatedBrush}" BorderBrush="{ThemeResource TfLineBrush}" BorderThickness="1" Padding="24,20">
+                <StackPanel Spacing="14">
+                    <TextBlock Text="写一句试试" FontSize="16" FontWeight="SemiBold" Foreground="{ThemeResource TfInkBrush}" />
+                    <Grid ColumnSpacing="10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="小爱同学，" FontSize="14.5" FontWeight="SemiBold" Foreground="{ThemeResource TfInk2Brush}" VerticalAlignment="Center" />
+                        <TextBox x:Name="ExplainInputBox" Grid.Column="1" PlaceholderText="例如：播放林渡舟的夜渡潮声、换一首、今天天气怎么样" KeyDown="OnExplainKeyDown" CornerRadius="12" />
+                        <Button Style="{StaticResource TfPrimaryButtonStyle}" Grid.Column="2" Content="解析" Click="OnExplainClick" />
+                    </Grid>
+
+                    <!-- 6 组快捷例句 -->
+                    <StackPanel x:Name="QuickSamplesPanel" Orientation="Horizontal" Spacing="8" />
+
+                    <!-- 解析结果芯片区 -->
+                    <Border x:Name="ExplainResultBox" CornerRadius="12" Background="{ThemeResource TfBgBrush}" BorderBrush="{ThemeResource TfLineBrush}" BorderThickness="1" Padding="16,12" Visibility="Collapsed">
+                        <StackPanel Spacing="8">
+                            <StackPanel x:Name="ExplainTokensPanel" Orientation="Horizontal" Spacing="8" />
+                            <TextBlock x:Name="ExplainVerdictText" FontSize="13" Foreground="{ThemeResource TfInk2Brush}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- 3. 放歌时开口（对应 Web Over 声波打断可视化） -->
+            <Border CornerRadius="18" Background="{ThemeResource TfElevatedBrush}" BorderBrush="{ThemeResource TfLineBrush}" BorderThickness="1" Padding="24,20">
+                <StackPanel Spacing="14">
+                    <Grid>
+                        <TextBlock Text="放歌时开口" FontSize="16" FontWeight="SemiBold" Foreground="{ThemeResource TfInkBrush}" VerticalAlignment="Center" />
+                        <StackPanel x:Name="OverTabsPanel" Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right" />
+                    </Grid>
+
+                    <Border CornerRadius="14" Background="{ThemeResource TfBgBrush}" Padding="18,16">
+                        <StackPanel Spacing="12">
+                            <Grid>
+                                <TextBlock x:Name="OverBeforeText" Text="正在放：夜渡潮声" FontSize="12.5" FontWeight="SemiBold" Foreground="{ThemeResource TfInkBrush}" HorizontalAlignment="Left" />
+                                <TextBlock x:Name="OverWhoText" Text="你开口说" FontSize="12" Foreground="{ThemeResource TfStoneBrush}" HorizontalAlignment="Center" />
+                                <TextBlock x:Name="OverAfterText" Text="已收藏 · 接着放" FontSize="12.5" FontWeight="SemiBold" Foreground="{ThemeResource TfStoneBrush}" HorizontalAlignment="Right" />
+                            </Grid>
+
+                            <!-- 48 柱声波打断示意图 -->
+                            <Grid x:Name="OverWaveGrid" Height="46" HorizontalAlignment="Stretch" />
+
+                            <TextBlock x:Name="OverDetailText" FontSize="12.5" Foreground="{ThemeResource TfInk2Brush}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- 4. 开头词动态拼句 + 去哪里找（双栏） -->
+            <Grid ColumnSpacing="18">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Border CornerRadius="18" Background="{ThemeResource TfElevatedBrush}" BorderBrush="{ThemeResource TfLineBrush}" BorderThickness="1" Padding="22,18">
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="用哪个词开头都行" FontSize="15.5" FontWeight="SemiBold" Foreground="{ThemeResource TfInkBrush}" />
+                        <StackPanel x:Name="OpenersPreviewPanel" Orientation="Horizontal" Spacing="4" />
+                        <StackPanel x:Name="OpenersChipsPanel" Spacing="8" />
+                        <TextBlock Text="前面加「帮我 / 请」，后面加「吧 / 这首歌」都会自动剥离，不影响识别。" FontSize="12" Foreground="{ThemeResource TfInk3Brush}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="1" CornerRadius="18" Background="{ThemeResource TfElevatedBrush}" BorderBrush="{ThemeResource TfLineBrush}" BorderThickness="1" Padding="22,18">
+                    <StackPanel Spacing="14">
+                        <TextBlock Text="去哪里找（查找顺序）" FontSize="15.5" FontWeight="SemiBold" Foreground="{ThemeResource TfInkBrush}" />
+                        <StackPanel Spacing="12">
+                            <StackPanel Spacing="3">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <TextBlock Text="1. 你的曲库" FontSize="13.5" FontWeight="SemiBold" Foreground="{ThemeResource TfInkBrush}" VerticalAlignment="Center" />
+                                    <Image x:Name="WhereLibraryImg" Width="24" Height="24" />
+                                </StackPanel>
+                                <TextBlock Text="先放你收藏的，再按原唱与高码率优先匹配。" FontSize="12" Foreground="{ThemeResource TfInk2Brush}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <StackPanel Spacing="4">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <TextBlock Text="2. 在线音源" FontSize="13.5" FontWeight="SemiBold" Foreground="{ThemeResource TfInkBrush}" VerticalAlignment="Center" />
+                                    <Image x:Name="WhereKuwoImg" Width="16" Height="16" />
+                                    <Image x:Name="WhereKugouImg" Width="16" Height="16" />
+                                    <Image x:Name="WhereMiguImg" Width="16" Height="16" />
+                                    <Image x:Name="WhereNeteaseImg" Width="16" Height="16" />
+                                </StackPanel>
+                                <TextBlock Text="曲库没有才问线上，只放完整版；登录网易云后你账号可听的也会放。" FontSize="12" Foreground="{ThemeResource TfInk2Brush}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <StackPanel Spacing="4">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <TextBlock Text="3. 交给小爱" FontSize="13.5" FontWeight="SemiBold" Foreground="{ThemeResource TfInkBrush}" VerticalAlignment="Center" />
+                                    <Image x:Name="WhereXiaomiImg" Width="16" Height="16" />
+                                </StackPanel>
+                                <TextBlock Text="都没找到，或属于新闻、天气、闹钟、相声、白噪音等非音乐请求，原样交给小爱。" FontSize="12" Foreground="{ThemeResource TfInk2Brush}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

@@ -1,0 +1,520 @@
+#!/bin/bash
+# 应用中心按 start / stop / status 调这个脚本。
+#   退出码：0 成功（status：在运行）；1 失败；3 没在运行。
+#   失败时写给用户看的那句话放进 $TRIM_TEMP_LOGFILE，应用中心会弹出来。
+# 端口固定为 manifest 的 service_port（TRIM_SERVICE_PORT），电视端口是它加一。
+
+LOG_FILE="${TRIM_PKGVAR}/app.log"
+PID_FILE="${TRIM_PKGVAR}/app.pid"
+DATA_DIR="${TRIM_PKGVAR}/data"
+CONF="${DATA_DIR}/config.yaml"
+CODE_FILE="${TRIM_PKGVAR}/初始化码.txt"
+APPNAME=trackferry
+DEF_PORT=18561
+CACHE_DIRS="mp3 cache thumbs netcovers"
+CACHE_SETTING="${TRIM_PKGVAR}/cache_dir"
+
+log() { echo "$(date '+%Y-%m-%d %H:%M:%S') $*" >> "${LOG_FILE}"; }
+
+# 日志会一直长：服务端每个请求都写一行。超过 20 MB 就只留最后 4000 行，
+# 免得一块盘被一个日志文件慢慢吃掉。
+trim_log() {
+    [ -f "${LOG_FILE}" ] || return 0
+    local size
+    size=$(wc -c < "${LOG_FILE}" 2>/dev/null || echo 0)
+    [ "${size:-0}" -gt $((20 * 1024 * 1024)) ] || return 0
+    tail -n 4000 "${LOG_FILE}" > "${LOG_FILE}.new" 2>/dev/null && mv -f "${LOG_FILE}.new" "${LOG_FILE}"
+    echo "$(date '+%Y-%m-%d %H:%M:%S') 日志超过 20 MB，已只保留最后 4000 行" >> "${LOG_FILE}"
+}
+
+die_user() {
+    log "[ERROR] $*"
+    [ -z "${TRIM_TEMP_LOGFILE:-}" ] || echo "$*" > "${TRIM_TEMP_LOGFILE}"
+    exit 1
+}
+
+owner() { stat -c %u:%g "${TRIM_PKGVAR}" 2>/dev/null; }
+
+share_dir() {
+    local p="${TRIM_DATA_SHARE_PATHS:-}"
+    p="${p%%:*}"
+    [ -n "${p}" ] || p="${TRIM_PKGVAR}/share"
+    printf '%s' "${p}"
+}
+
+# 日志放进「应用文件」共享目录（和初始化码.txt 放一起），在飞牛的文件管理里就能打开；
+# 应用数据目录用户看不到。共享目录写不进时才退回应用数据目录。
+# 回调脚本（安装、升级、卸载、改设置）用同一个位置；运行日志.log 还没建出来时它们写在旧的 app.log，
+# 下次调本脚本时并进来。
+OLD_LOG="${TRIM_PKGVAR}/app.log"
+pick_log() {
+    local d f o
+    d="$(share_dir)"
+    f="${d}/运行日志.log"
+    mkdir -p "${d}" 2>/dev/null
+    [ -f "${f}" ] || : >> "${f}" 2>/dev/null || return 0
+    [ -w "${f}" ] || return 0
+    LOG_FILE="${f}"
+    # 正在跑的服务要是还写着旧文件（旧版本起的），就先不动它，免得删掉它正在写的文件。
+    if [ "${OLD_LOG}" != "${f}" ] && [ -s "${OLD_LOG}" ] && ! pid_alive; then
+        cat "${OLD_LOG}" >> "${f}" 2>/dev/null && rm -f "${OLD_LOG}"
+    fi
+    chmod 644 "${f}" 2>/dev/null
+    o="$(owner)"
+    [ -z "${o}" ] || [ "$(id -u)" != "0" ] || chown "${o}" "${f}" 2>/dev/null
+}
+
+write_note() {
+    local d body f o
+    body="$1"
+    o="$(owner)"
+    d="$(share_dir)"
+    f="${d}/初始化码.txt"
+    mkdir -p "${d}" 2>/dev/null
+    if ! printf '%s' "${body}" > "${f}" 2>/dev/null; then
+        f="${CODE_FILE}"
+        printf '%s' "${body}" > "${f}" 2>/dev/null || return 1
+    fi
+    chmod 644 "${f}" 2>/dev/null
+    [ -z "${o}" ] || chown "${o}" "${f}" 2>/dev/null
+    NOTE_FILE="${f}"
+    return 0
+}
+
+session_json() {
+    command -v curl >/dev/null 2>&1 || return 1
+    curl -fsS --noproxy '*' -m 3 "http://127.0.0.1:${PORT}/api/session" 2>/dev/null
+}
+
+setup_finished() {
+    local i out
+    for i in $(seq 1 50); do
+        out="$(session_json)"
+        if [ -n "${out}" ]; then
+            printf '%s' "${out}" | grep -qE '"setup_required"[[:space:]]*:[[:space:]]*false'
+            return $?
+        fi
+        sleep 0.1
+    done
+    return 1
+}
+
+port_busy() {
+    local p="$1"
+    if command -v ss >/dev/null 2>&1; then
+        ss -ltn 2>/dev/null | awk '{print $4}' | grep -qE "[:.]${p}\$"
+        return $?
+    fi
+    grep -qE ":$(printf '%04X' "${p}") " /proc/net/tcp /proc/net/tcp6 2>/dev/null
+}
+
+cpu_arch() {
+    local arch
+    arch="$(printf '%s' "${TRIM_SYS_ARCH:-$(uname -m)}" | tr 'A-Z' 'a-z')"
+    case "${arch}" in
+        x86_64 | amd64 | x86) echo amd64 ;;
+        aarch64 | arm64 | arm) echo arm64 ;;
+        *) echo "" ;;
+    esac
+}
+
+bin_path() {
+    local c
+    c="$(cpu_arch)"
+    [ -n "${c}" ] || return 0
+    echo "${TRIM_APPDEST}/server/${APPNAME}-${c}"
+}
+
+# 进程号是不是我们自己的程序。重启 NAS 后 app.pid 还在，里面的号可能已经分给了
+# 别的进程：只看 kill -0 会把它当成“在运行”，start 直接返回、status 报运行中，
+# stop 还会去杀一个不相干的进程。
+is_ours() {
+    local pid="$1"
+    [ -n "${pid}" ] || return 1
+    kill -0 "${pid}" 2>/dev/null || return 1
+    [ -r "/proc/${pid}/cmdline" ] || return 0
+    tr '\0' ' ' < "/proc/${pid}/cmdline" 2>/dev/null | grep -q -- "/server/${APPNAME}-"
+}
+
+pid_alive() {
+    [ -f "${PID_FILE}" ] || return 1
+    is_ours "$(cat "${PID_FILE}" 2>/dev/null)"
+}
+
+# 没登记在 app.pid 里、但确实在跑的那一份（脚本被打断、pid 文件丢了时会有）。
+running_pid() {
+    local bin pid
+    bin="$(bin_path)"
+    [ -n "${bin}" ] || return 0
+    for pid in $(pgrep -f -- "${bin} serve" 2>/dev/null); do
+        [ "${pid}" = "$$" ] && continue
+        echo "${pid}"
+        return 0
+    done
+}
+
+as_user() {
+    local o u n
+    o="$(owner)"
+    u="${o%%:*}"
+    if [ -n "${u}" ] && [ "${u}" != "0" ]; then
+        n="$(id -un "${u}" 2>/dev/null)"
+        [ -n "${n}" ] || return 0
+        echo "${n}"
+        return 0
+    fi
+    if [ -n "${TRIM_USERNAME:-}" ] && [ "${TRIM_USERNAME}" != "root" ]; then
+        echo "${TRIM_USERNAME}"
+    fi
+}
+
+# 只改属主不对的那些文件。以前每次启动都 chown -R 整个数据目录，
+# 封面缩略图一多，启动要多花好几秒。
+fix_owner() {
+    local o u g
+    [ "$(id -u)" = "0" ] || return 0
+    o="$(owner)"
+    [ -n "${o}" ] || return 0
+    u="${o%%:*}"
+    g="${o##*:}"
+    find "$@" -xdev \( ! -uid "${u}" -o ! -gid "${g}" \) -exec chown -h "${o}" {} + 2>/dev/null
+}
+
+find_ffmpeg() {
+    local p
+    for p in /usr/bin/ffmpeg /usr/local/bin/ffmpeg; do
+        [ -x "${p}" ] && { printf '%s' "${p}"; return 0; }
+    done
+    p="$(command -v ffmpeg 2>/dev/null)"
+    [ -n "${p}" ] && [ -x "${p}" ] && printf '%s' "${p}"
+    return 0
+}
+
+lan_ip() {
+    local ip
+    ip="$(ip -4 route get 1.1.1.1 2>/dev/null | awk '{for (i = 1; i < NF; i++) if ($i == "src") { print $(i + 1); exit }}')"
+    [ -n "${ip}" ] || ip="$(hostname -I 2>/dev/null | awk '{print $1}')"
+    [ -n "${ip}" ] || ip="127.0.0.1"
+    echo "${ip}"
+}
+
+norm_dir() {
+    local p
+    p="$(printf '%s' "${1:-}" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+    while [ "${p}" != "${p%/}" ] && [ "${p}" != "/" ]; do p="${p%/}"; done
+    printf '%s' "${p}"
+}
+
+yaml_str() {
+    printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g'
+}
+
+# 这里写的地址只是默认值：页面上「设置 → 音箱取歌地址」存的值优先，
+# 那个值存在数据库里，这个文件每次启动重写也不会把它冲掉。
+write_conf() {
+    local url
+    url="http://$(lan_ip):${PORT}"
+    mkdir -p "${DATA_DIR}" 2>/dev/null
+    {
+        printf 'data_dir: "%s"\n' "$(yaml_str "${DATA_DIR}")"
+        printf 'public_base_url: "%s"\n' "$(yaml_str "${url}")"
+        printf 'takeover_speakers:\n'
+        printf '  - "*"\n'
+        printf 'update_check: true\n'
+    } > "${CONF}.new" 2>/dev/null || die_user "数据目录写不进去：${DATA_DIR}"
+    mv -f "${CONF}.new" "${CONF}" 2>/dev/null || die_user "数据目录写不进去：${DATA_DIR}"
+    PUBURL="${url}"
+}
+
+# 把一类缓存放到 dest；dest 为空表示放回数据目录自己。
+# 先复制、复制成功才删旧的：复制到一半失败（盘满、没权限）时旧缓存原样留着。
+move_cache() {
+    local d="$1" dest="$2" here src
+    here="${DATA_DIR}/${d}"
+    if [ -L "${here}" ]; then
+        src="$(readlink "${here}")"
+    elif [ -d "${here}" ]; then
+        src="${here}"
+    else
+        src=""
+    fi
+    if [ -z "${dest}" ]; then
+        [ -L "${here}" ] || { mkdir -p "${here}" 2>/dev/null; return 0; }
+        rm -f "${here}" && mkdir -p "${here}" || return 1
+        dest="${here}"
+    else
+        [ "${src}" = "${dest}" ] && [ -L "${here}" ] && return 0
+        mkdir -p "${dest}" 2>/dev/null || return 1
+    fi
+    if [ -n "${src}" ] && [ "${src}" != "${dest}" ] && [ -d "${src}" ]; then
+        if ! cp -a "${src}/." "${dest}/" 2>/dev/null; then
+            log "[WARN] 搬缓存 ${d} 没搬完（${src} → ${dest}），旧的原样留着"
+            [ "${dest}" = "${here}" ] && { rm -rf "${here:?}"; ln -sfn "${src}" "${here}"; }
+            return 1
+        fi
+        case "${src}" in
+            "" | / | "${TRIM_PKGVAR}" | "${DATA_DIR}") ;;
+            */"${d}") rm -rf "${src:?}" 2>/dev/null ;;
+        esac
+    fi
+    if [ "${dest}" != "${here}" ]; then
+        [ -L "${here}" ] || [ ! -e "${here}" ] || rm -rf "${here:?}"
+        ln -sfn "${dest}" "${here}" 2>/dev/null || return 1
+    fi
+    return 0
+}
+
+# 缓存（转码的 MP3、封面缩略图、在线歌和在线封面）会越攒越大，允许放到别处。
+# 用软链而不是改程序：程序眼里路径没变，实际落在用户选的地方。
+# 设置存在 cache_dir 文件里（安装、改设置时由向导写入）：应用中心平时起停应用时
+# 不一定带着向导的值，靠环境变量会在重启后丢掉设置，把缓存又搬回来。
+place_cache() {
+    local root d o
+    if [ -f "${CACHE_SETTING}" ]; then
+        root="$(norm_dir "$(cat "${CACHE_SETTING}" 2>/dev/null)")"
+    else
+        root="$(norm_dir "${wizard_cache_dir:-}")"
+    fi
+    if [ -n "${root}" ]; then
+        # 目录用不了不该让整个应用起不来——那样连初始化码都拿不到。
+        if ! mkdir -p "${root}" 2>/dev/null || [ ! -w "${root}" ]; then
+            log "[WARN] 缓存目录用不了：${root}"
+            log "       多半是没授权。到「应用设置 → 授权目录」把它加进去（读写），再重启应用。"
+            log "       在那之前缓存照旧放在：${DATA_DIR}"
+            return 0
+        fi
+        o="$(owner)"
+        [ -z "${o}" ] || [ "$(id -u)" != "0" ] || chown "${o}" "${root}" 2>/dev/null
+    fi
+    for d in ${CACHE_DIRS}; do
+        move_cache "${d}" "${root:+${root}/${d}}"
+    done
+    if [ -n "${root}" ]; then
+        log "缓存目录：${root}"
+    else
+        log "缓存目录：${DATA_DIR}（没有另设）"
+    fi
+}
+
+show_code() {
+    local code i
+    for i in $(seq 1 30); do
+        [ -f "${DATA_DIR}/private/setup_code" ] && break
+        sleep 0.1
+    done
+    if [ ! -f "${DATA_DIR}/private/setup_code" ]; then
+        clear_code
+        return 0
+    fi
+    code="$(tr -d '\r\n' < "${DATA_DIR}/private/setup_code" 2>/dev/null)"
+    if [ -z "${code}" ]; then
+        clear_code
+        return 0
+    fi
+    write_note "TrackFerry 首次设置
+
+一、点飞牛桌面上的 TrackFerry 图标（或在浏览器打开 ${PUBURL}）
+二、页面上会直接显示初始化码：${code}
+三、设一个至少 8 位的管理密码，之后用密码登录。
+
+这串初始化码只能用一次。设好密码后，这个文件会自动改成「已经设置过」。
+"
+    log "首次设置：打开 ${PUBURL}，初始化码 ${code}（也写在 ${NOTE_FILE}）"
+}
+
+clear_code() {
+    write_note "TrackFerry 的管理密码已经设置过了，初始化码失效。
+
+打开：点飞牛桌面上的 TrackFerry 图标，或在浏览器打开 ${PUBURL}
+忘了密码：在 NAS 的 SSH 里执行
+  sudo -u $(as_user) env TRACKFERRY_CONFIG=${CONF} $(bin_path) reset-admin
+执行后刷新页面，会重新出现设置密码页和新的初始化码。
+
+这个文件可以删掉。
+"
+    log "管理密码已设置，初始化码作废"
+}
+
+start() {
+    trim_log
+    if pid_alive; then
+        log "已在运行，pid=$(cat "${PID_FILE}")"
+        return 0
+    fi
+    local bin stray
+    bin="$(bin_path)"
+    [ -n "${bin}" ] || die_user "认不出这台设备的 CPU（${TRIM_SYS_ARCH:-$(uname -m)}）。TrackFerry 只支持 x86_64 与 ARM64 的飞牛。"
+    if [ -f "${bin}" ] && [ ! -x "${bin}" ]; then
+        chmod 755 "${bin}" 2>/dev/null
+    fi
+    [ -x "${bin}" ] || die_user "安装包里没有这台设备（$(cpu_arch)）用的程序。请到 GitHub Releases 下载对应架构的 fpk 重新安装。"
+
+    # 上一份没登记的还在跑（多半是上次的脚本被打断）：先停掉，否则下面会报端口被占。
+    stray="$(running_pid)"
+    if [ -n "${stray}" ]; then
+        log "发现没登记的旧进程 pid=${stray}，先停掉"
+        stop
+    fi
+
+    place_cache
+
+    # 升级归应用中心管。data/update 里如果留着以前下载的二进制与记录，程序启动时会让位
+    # 给它——那样跑的不是包里这份，版本对不上、应用中心也管不到。清了记录就不会让位。
+    # 例外是设置页「抢先更新」装的版本（记录里写着 "early": true）：留着它，等应用中心
+    # 更新到同一版或更新的版本，程序自己会清掉记录、换回包里这份。
+    if [ -f "${DATA_DIR}/update/installed.json" ] && ! grep -Eq '"early": *true' "${DATA_DIR}/update/installed.json" 2>/dev/null; then
+        rm -f "${DATA_DIR}/update/installed.json" 2>/dev/null
+        log "删掉了 data/update 里的旧更新记录：这个装法的升级由应用中心负责"
+    fi
+
+    mkdir -p "${DATA_DIR}/private" 2>/dev/null
+    fix_owner "${DATA_DIR}"
+
+    # 端口不让用户改：桌面图标、音箱取歌地址、电视端都按它算，改一处另外两处就对不上。
+    PORT="${TRIM_SERVICE_PORT:-${DEF_PORT}}"
+    case "${PORT}" in
+        '' | *[!0-9]*) die_user "端口「${PORT}」不是数字，安装包可能损坏了，请重新安装。" ;;
+    esac
+    TVPORT=$((PORT + 1))
+    if port_busy "${PORT}"; then
+        die_user "端口 ${PORT} 被别的程序占着。多半是以前用 Docker 装的 TrackFerry 还在跑：先在 Docker 里停掉它，再启动这个应用。"
+    fi
+    if port_busy "${TVPORT}"; then
+        die_user "电视端要用的端口 ${TVPORT} 被别的程序占着。先停掉占用它的程序（常见的是旧的 TrackFerry 容器），再启动这个应用。"
+    fi
+
+    write_conf
+
+    export TRACKFERRY_CONFIG="${CONF}"
+    export TRACKFERRY_LISTEN="0.0.0.0:${PORT}"
+    export TRACKFERRY_TV_LISTEN="0.0.0.0:${TVPORT}"
+    export TRACKFERRY_URL="${PUBURL}"
+    export TRACKFERRY_TAKEOVER="*"
+    # 能检查有没有新版本，但安装归应用中心：设 TRACKFERRY_PACKAGED，程序就不会去下载替换自己，
+    # 除非用户在设置页打开了「抢先更新」。
+    export TRACKFERRY_PACKAGED=1
+    # 缓存目录有两个来源：cache_dir 文件（装的时候、改设置的时候写进去的），
+    # 和飞牛这次启动传进来的 wizard_cache_dir。place_cache 两个都用，这里也一样 ——
+    # 只认文件的话，升级安装（upgrade_callback 不写这个文件）就会漏掉。
+    CACHE_ROOT=""
+    if [ -f "${CACHE_SETTING}" ]; then
+        CACHE_ROOT="$(norm_dir "$(cat "${CACHE_SETTING}" 2>/dev/null)")"
+    fi
+    [ -n "${CACHE_ROOT}" ] || CACHE_ROOT="$(norm_dir "${wizard_cache_dir:-}")"
+    [ -z "${CACHE_ROOT}" ] || [ ! -d "${CACHE_ROOT}" ] || export TRACKFERRY_CACHE_DIR="${CACHE_ROOT}"
+    # 落一行日志：以后有人问"为什么转存没有缓存目录"，看这行就知道卡在哪一步。
+    if [ -n "${TRACKFERRY_CACHE_DIR:-}" ]; then
+        log "缓存目录：${TRACKFERRY_CACHE_DIR}（转存会列出它）"
+    elif [ -z "${CACHE_ROOT}" ]; then
+        log "缓存目录：没设，转存只列数据目录"
+    else
+        log "缓存目录：${CACHE_ROOT} 不可用（不存在或没授权），转存只列数据目录"
+    fi
+    FFMPEG_BIN="$(find_ffmpeg)"
+    [ -z "${FFMPEG_BIN}" ] || export TRACKFERRY_FFMPEG="${FFMPEG_BIN}"
+    export TRIM_PKGVAR TRIM_APPDEST
+
+    local ruser ru rg
+    if [ "$(id -u)" != "0" ]; then
+        setsid nohup "${bin}" serve >> "${LOG_FILE}" 2>&1 < /dev/null &
+    else
+        # 脚本以 root 跑时（旧系统或 privilege 没生效），程序本身也绝不以 root 跑。
+        ruser="$(as_user)"
+        [ -n "${ruser}" ] || die_user "数据目录的属主是 root，TrackFerry 不能以 root 运行。请卸载（保留数据）后重装一次。"
+        ru="$(id -u "${ruser}" 2>/dev/null)"
+        rg="$(id -g "${ruser}" 2>/dev/null)"
+        if command -v setpriv >/dev/null 2>&1 && [ -n "${ru}" ] && [ -n "${rg}" ]; then
+            setsid nohup setpriv --reuid="${ru}" --regid="${rg}" --init-groups \
+                "${bin}" serve >> "${LOG_FILE}" 2>&1 < /dev/null &
+        else
+            setsid nohup runuser -u "${ruser}" -- "${bin}" serve >> "${LOG_FILE}" 2>&1 < /dev/null &
+        fi
+    fi
+    echo $! > "${PID_FILE}"
+
+    local i
+    for i in $(seq 1 100); do
+        port_busy "${PORT}" && break
+        pid_alive || break
+        sleep 0.1
+    done
+
+    if ! pid_alive; then
+        stray="$(running_pid)"
+        [ -z "${stray}" ] || echo "${stray}" > "${PID_FILE}"
+    fi
+
+    if ! pid_alive || ! port_busy "${PORT}"; then
+        local tail_msg
+        tail_msg="$(tail -n 12 "${LOG_FILE}" 2>/dev/null)"
+        pid_alive && kill "$(cat "${PID_FILE}" 2>/dev/null)" 2>/dev/null
+        rm -f "${PID_FILE}"
+        log "[ERROR] 启动失败，端口 ${PORT} 没有起来"
+        local where="${LOG_FILE}"
+        [ "${LOG_FILE}" = "${OLD_LOG}" ] || where="文件管理 →「应用文件」→ trackferry → 运行日志.log"
+        [ -z "${TRIM_TEMP_LOGFILE:-}" ] || printf '启动失败，下面是日志最后几行（完整日志在 %s）：\n%s\n' "${where}" "${tail_msg}" > "${TRIM_TEMP_LOGFILE}"
+        exit 1
+    fi
+
+    log "已启动 pid=$(cat "${PID_FILE}") 端口=${PORT} 电视端口=${TVPORT} 默认取歌地址=${PUBURL} 转码=${FFMPEG_BIN:-无}"
+    if setup_finished; then
+        clear_code
+    else
+        show_code
+    fi
+}
+
+stop() {
+    local pid i
+    pid=""
+    pid_alive && pid="$(cat "${PID_FILE}")"
+    [ -n "${pid}" ] || pid="$(running_pid)"
+    if [ -z "${pid}" ]; then
+        rm -f "${PID_FILE}" 2>/dev/null
+        return 0
+    fi
+    log "准备停止 pid=${pid}"
+    kill "${pid}" 2>/dev/null
+    # 程序收到 TERM 会先把正在写的数据库收尾，给它 20 秒。
+    for i in $(seq 1 200); do
+        is_ours "${pid}" || [ -n "$(running_pid)" ] || break
+        sleep 0.1
+    done
+    is_ours "${pid}" && kill -9 "${pid}" 2>/dev/null
+    for pid in $(running_pid); do
+        kill -9 "${pid}" 2>/dev/null
+    done
+    rm -f "${PID_FILE}" 2>/dev/null
+    log "已停止"
+}
+
+restart() {
+    stop
+    start
+}
+
+status() {
+    pid_alive && exit 0
+    local pid
+    pid="$(running_pid)"
+    if [ -n "${pid}" ]; then
+        echo "${pid}" > "${PID_FILE}" 2>/dev/null
+        exit 0
+    fi
+    exit 3
+}
+
+pick_log
+
+case "${1:-}" in
+    start) start ;;
+    stop) stop ;;
+    restart) restart ;;
+    status) status ;;
+    *)
+        echo "用法: $0 {start|stop|restart|status}" >&2
+        exit 2
+        ;;
+esac
+
+exit 0

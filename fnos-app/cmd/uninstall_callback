@@ -1,0 +1,21 @@
+#!/bin/bash
+LOG="${TRIM_DATA_SHARE_PATHS%%:*}/运行日志.log"; { [ -n "${TRIM_DATA_SHARE_PATHS:-}" ] && [ -w "${LOG}" ]; } || LOG="${TRIM_PKGVAR}/app.log"  # 和 main 的 pick_log 同一个位置
+
+CMD="$(dirname "$0")/main"
+[ ! -f "${CMD}" ] || bash "${CMD}" stop >> "${LOG}" 2>&1
+
+# 选了“一起删掉”才删，只删应用自己的数据目录里的东西。另设的缓存目录是用户的，留着。
+# TRIM_PKGVAR 可能是指向存储空间的软链：rm -rf 软链只删掉链接本身，所以先解析成真实目录。
+case "${wizard_delete_data:-false}" in
+    true)
+        real="$(readlink -f "${TRIM_PKGVAR:-}" 2>/dev/null)"
+        # 只认最后一段（或倒数第二段）叫 trackferry 的目录，别的一律不碰。
+        case "${real}" in
+            */trackferry | */trackferry/var)
+                [ -d "${real}" ] && find "${real}" -mindepth 1 -maxdepth 1 -exec rm -rf {} + 2>/dev/null
+                ;;
+        esac
+        ;;
+esac
+
+exit 0

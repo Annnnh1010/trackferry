@@ -1,0 +1,1781 @@
+openapi: 3.1.0
+info:
+  title: TrackFerry Native Client API
+  version: 1.0.0
+  description: |
+    TrackFerry 通用原生客户端服务端通道（挂载于主端口 18561 的 `/api/client/v1`）。
+    局域网 HTTP 直连与公网 HTTPS 反向代理共用同一路径，不破坏独立的 18562 电视通道 `/api/tv/v1`。
+servers:
+  - url: http://localhost:18561
+    description: 局域网默认主端口
+  - url: https://music.example.com
+    description: 公网 HTTPS 反代入口
+
+components:
+  securitySchemes:
+    DeviceBearer:
+      type: http
+      scheme: bearer
+      description: 配对或管理员密码换取的设备专属 Bearer Token（服务端仅持久化 SHA-256 哈希）。
+    DeviceQueryToken:
+      type: apiKey
+      in: query
+      name: token
+      description: 仅用于 SSE 事件流 `/api/client/v1/live` 的查询参数令牌兼容方式。
+    AdminAuth:
+      type: http
+      scheme: bearer
+      description: '管理员会话（网页端 Cookie + X-Requested-With: trackferry 或管理脚本 Bearer Token）。'
+    WebSession:
+      type: apiKey
+      in: cookie
+      name: tf_session
+      description: 已登录的网页用户会话。
+
+  parameters:
+    UpdatePlatform:
+      name: platform
+      in: query
+      required: true
+      schema: { type: string, enum: [android, windows] }
+    UpdateArch:
+      name: arch
+      in: query
+      required: true
+      description: 安卓用 universal，Windows 用 x64。
+      schema: { type: string, enum: [universal, x64] }
+  schemas:
+    ClientUpdateAsset:
+      type: object
+      required: [version, phase]
+      properties:
+        version: { type: string }
+        phase: { type: string, enum: ['', download, ready, failed] }
+        done: { type: integer, format: int64 }
+        total: { type: integer, format: int64 }
+        size: { type: integer, format: int64 }
+        sha256: { type: string }
+        signature: { type: string, description: 标准 Base64 编码的发布签名。 }
+        error: { type: string }
+        error_code: { type: string, enum: [asset_missing, signature_invalid, release_unreachable, app_storage] }
+    ClientUpdateStatus:
+      type: object
+      required: [server, app]
+      properties:
+        server:
+          type: object
+          required: [current, newer]
+          description: 成员只看到 current、latest、newer，管理员还可查看发布说明和更新进度。
+          properties:
+            current: { type: string }
+            latest: { type: string }
+            newer: { type: boolean }
+            notes: { type: string }
+            published: { type: string }
+            installable: { type: boolean }
+            packaged: { type: boolean }
+            image: { type: string }
+            install:
+              type: object
+              properties:
+                phase: { type: string }
+                done: { type: integer, format: int64 }
+                total: { type: integer, format: int64 }
+                error: { type: string }
+            failed: { type: string }
+            checked_ms: { type: integer, format: int64 }
+        app:
+          $ref: '#/components/schemas/ClientUpdateAsset'
+
+    ErrorResponse:
+      type: object
+      required: [error, message]
+      properties:
+        error:
+          type: string
+          description: 机器可读错误代号
+        message:
+          type: string
+          description: 面向用户的中文错误说明
+
+    PingResponse:
+      type: object
+      required: [server_id, name, version, protocol_version, time, capabilities]
+      properties:
+        server_id:
+          type: string
+          description: 服务端稳定唯一标识（UUID v4），用于内外网防串服校验
+        name:
+          type: string
+          description: 实例展示名称
+        version:
+          type: string
+          description: TrackFerry 服务端版本号
+        protocol_version:
+          type: integer
+          example: 1
+        min_client_protocol:
+          type: integer
+          description: 客户端低于此协议时进入更新页。
+          example: 1
+        time:
+          type: string
+          format: date-time
+        multi_user:
+          type: boolean
+          description: 服务端是否已添加家庭成员（为 true 时登录页应显示用户名框）
+        capabilities:
+          type: object
+          description: '服务端能力位（含 users: true 表示支持多用户接口）'
+          additionalProperties:
+            type: boolean
+
+    ClientUser:
+      type: object
+      required: [id, name, role]
+      properties:
+        id:
+          type: integer
+          format: int64
+        username:
+          type: string
+        name:
+          type: string
+        role:
+          type: string
+          enum: [admin, member]
+
+    ClientCapabilities:
+      type: object
+      required: [settings, alarm_devices, manage_lists]
+      properties:
+        settings:
+          type: boolean
+          description: 是否可访问系统管理设置
+        alarm_devices:
+          oneOf:
+            - type: string
+              enum: ["*"]
+            - type: array
+              items:
+                type: string
+          description: 全功能管理员为 "*"，纯听模式固定为空数组
+        manage_lists:
+          type: string
+          enum: [all, some]
+
+    PlaybackExperience:
+      type: object
+      required: [policy, mode, can_change_mode]
+      properties:
+        policy: { type: string, enum: [switchable, local_only] }
+        mode: { type: string, enum: [home_control, local_player] }
+        can_change_mode: { type: boolean }
+      oneOf:
+        - properties:
+            policy: { const: switchable }
+            can_change_mode: { const: true }
+        - properties:
+            policy: { const: local_only }
+            mode: { const: local_player }
+            can_change_mode: { const: false }
+
+    ClientMeResponse:
+      type: object
+      required: [user, can]
+      properties:
+        user:
+          $ref: '#/components/schemas/ClientUser'
+        can:
+          $ref: '#/components/schemas/ClientCapabilities'
+        server_id: { type: string }
+        experience:
+          $ref: '#/components/schemas/PlaybackExperience'
+        network:
+          $ref: '#/components/schemas/ClientNetwork'
+
+    ClientNetwork:
+      type: object
+      description: 在家和在外地址。实时通道的 network_changed 事件内容相同。
+      properties:
+        home_url:
+          type: string
+          description: 在家地址，空为没有设置
+        away_url:
+          type: string
+          description: 可用的在外地址。空时客户端保留本机已有的，不要清除
+        away_client_ok: { type: boolean }
+        away_removed:
+          type: array
+          description: 管理员删除过的在外地址。本机存的是其中之一时才清除
+          items: { type: string }
+        can_transcode:
+          type: boolean
+          description: 能否转码。为 false 时选了较小的音质也放原文件
+
+    DeviceMetaRequest:
+      type: object
+      properties:
+        device_name:
+          type: string
+          maxLength: 40
+        platform:
+          type: string
+          enum: [phone, desktop, tv]
+          default: phone
+        os_version:
+          type: string
+          maxLength: 64
+        app_version:
+          type: string
+          maxLength: 64
+
+    ClientDevice:
+      type: object
+      required: [id, name, platform, paired_at]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        platform:
+          type: string
+          enum: [phone, desktop, tv]
+        os_version:
+          type: string
+        app_version:
+          type: string
+        paired_at:
+          type: string
+          format: date-time
+        last_seen_at:
+          type: string
+          format: date-time
+        last_link:
+          type: string
+          enum: [lan, wan, ""]
+
+    ClientPairing:
+      type: object
+      required: [id, kind, status, created_at, expires_at]
+      properties:
+        id:
+          type: string
+        kind:
+          type: string
+          enum: [code, qr]
+        code:
+          type: string
+          description: 6 位数字配对码（kind=code）
+        device_name:
+          type: string
+        platform:
+          type: string
+          enum: [phone, desktop, tv]
+        os_version:
+          type: string
+        app_version:
+          type: string
+        status:
+          type: string
+          enum: [pending, approved, rejected, consumed, expired]
+        device_id:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        expires_at:
+          type: string
+          format: date-time
+
+    AuthTokenResponse:
+      type: object
+      required: [token, device, server_id]
+      properties:
+        token:
+          type: string
+          description: 设备专属 Bearer Token，仅在颁发时返回一次
+        device:
+          $ref: '#/components/schemas/ClientDevice'
+        server_id:
+          type: string
+
+    ClientTrack:
+      type: object
+      required: [id, title, artist, duration_ms]
+      properties:
+        id:
+          type: integer
+          format: int64
+        title:
+          type: string
+        artist:
+          type: string
+        album:
+          type: string
+        album_id:
+          type: string
+        duration_ms:
+          type: integer
+          format: int64
+        format:
+          type: string
+        sample_rate:
+          type: integer
+        bits:
+          type: integer
+        size:
+          type: integer
+          format: int64
+        media_version:
+          type: string
+          description: 音频内容版本，用于区分同一曲目替换前后的缓存。
+        cover:
+          type: string
+        favorite:
+          type: boolean
+        added_ms:
+          type: integer
+          format: int64
+        track_no:
+          type: integer
+        disc_no:
+          type: integer
+
+    AlbumSummary:
+      type: object
+      required: [id, name, artist, tracks]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        artist:
+          type: string
+        cover:
+          type: string
+        tracks:
+          type: integer
+        added_ms:
+          type: integer
+          format: int64
+
+    ArtistSummary:
+      type: object
+      required: [name, tracks]
+      properties:
+        name:
+          type: string
+        cover:
+          type: string
+        tracks:
+          type: integer
+        albums:
+          type: integer
+
+    PlaylistSummary:
+      type: object
+      required: [id, name, count]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        source:
+          type: string
+        count:
+          type: integer
+        cover:
+          type: string
+        read_only:
+          type: boolean
+        can_manage:
+          type: boolean
+          description: 当前用户能否删歌、改名、删除这个歌单；没有管理者的歌单所有人都能
+        managers:
+          type: array
+          description: 歌单管理者，空数组表示所有人可删
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+              name:
+                type: string
+
+    LibrarySyncResponse:
+      type: object
+      required:
+        - version
+        - latest_version
+        - full_sync
+        - has_more
+        - next_cursor
+        - tracks
+        - deleted_track_ids
+        - albums
+        - artists
+        - playlists
+        - deleted_playlist_ids
+      properties:
+        version:
+          type: integer
+          format: int64
+          description: 本次响应覆盖到的最新版本号
+        latest_version:
+          type: integer
+          format: int64
+          description: 服务端当前曲库最新版本号
+        full_sync:
+          type: boolean
+          description: true 表示需要全量同步（since=0 或版本号过旧）
+        has_more:
+          type: boolean
+        next_cursor:
+          type: integer
+          format: int64
+          description: full_sync 分页游标（下一页传入 cursor 参数）
+        tracks:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClientTrack'
+        deleted_track_ids:
+          type: array
+          items:
+            type: integer
+            format: int64
+        albums:
+          type: array
+          items:
+            $ref: '#/components/schemas/AlbumSummary'
+        artists:
+          type: array
+          description: 归好类的全部歌手，合唱按人拆开；与 albums 一起只在全量第一页、增量最后一页给出
+          items:
+            $ref: '#/components/schemas/ArtistSummary'
+        catalog_tag:
+          type: string
+          description: albums 与 artists 的内容标记；下次同步用 catalog 参数带回，没有变化时两者为空数组
+        playlists:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlaylistSummary'
+        deleted_playlist_ids:
+          type: array
+          items:
+            type: string
+
+    OutputDevice:
+      type: object
+      required: [id, type, name, online]
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [speaker, tv]
+        kind:
+          type: string
+        name:
+          type: string
+        online:
+          type: boolean
+        mode:
+          type: string
+        takeover_allowed:
+          type: boolean
+        playing:
+          type: boolean
+        current_title:
+          type: string
+        current_artist:
+          type: string
+
+    HandoffRef:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        online:
+          type: string
+        title:
+          type: string
+        artist:
+          type: string
+
+    HandoffRequest:
+      type: object
+      required: [target_type, target_id]
+      properties:
+        wait_for_confirmation:
+          type: boolean
+          default: false
+          description: 等待音箱播放确认或电视命令完成。源设备收到 confirmed 为 true 后才能暂停。
+        target_type:
+          type: string
+          enum: [speaker, tv]
+        target_id:
+          type: string
+        track_ids:
+          type: array
+          items:
+            type: integer
+            format: int64
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/HandoffRef'
+        index:
+          type: integer
+          minimum: 0
+        position_ms:
+          type: integer
+          format: int64
+          minimum: 0
+        drift:
+          type: boolean
+        mode:
+          type: string
+          enum: [loop, shuffle, one, order]
+        list:
+          type: string
+        playlist_id:
+          type: string
+        session_ms:
+          type: integer
+          format: int64
+
+paths:
+  /api/client/v1/update:
+    get:
+      summary: 查看服务端版本和对应平台的安装包状态
+      security:
+        - DeviceBearer: []
+        - WebSession: []
+      parameters:
+        - $ref: '#/components/parameters/UpdatePlatform'
+        - $ref: '#/components/parameters/UpdateArch'
+      responses:
+        '200':
+          description: 当前更新状态
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientUpdateStatus'
+  /api/client/v1/update/app:
+    post:
+      summary: 为当前服务端版本准备已签名的客户端安装包
+      security:
+        - DeviceBearer: []
+        - WebSession: []
+      description: 平台可通过查询参数传入，或放在 JSON 请求体的 platform 和 arch 字段。网页会话写操作带 X-Requested-With。
+      responses:
+        '202':
+          description: 正在准备或已有可用安装包
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientUpdateAsset'
+  /api/client/v1/update/app/file:
+    get:
+      summary: 下载已校验的安装包，可从断点续传
+      security:
+        - DeviceBearer: []
+        - WebSession: []
+      parameters:
+        - $ref: '#/components/parameters/UpdatePlatform'
+        - $ref: '#/components/parameters/UpdateArch'
+        - { name: Range, in: header, schema: { type: string } }
+        - { name: If-Range, in: header, schema: { type: string } }
+      responses:
+        '200':
+          description: 完整安装包（ETag 为带引号的 SHA-256）
+        '206':
+          description: 部分安装包（带 Content-Range）
+        '409':
+          description: 安装包未准备好
+        '416':
+          description: 续传范围超出文件大小
+  /api/client/v1/update/server/check:
+    post:
+      summary: 管理员检查服务端是否有更新
+      security:
+        - DeviceBearer: []
+      responses:
+        '200': { description: 服务端版本状态 }
+        '403': { description: 仅全功能管理员可检查服务端更新，纯听模式返回 local_only }
+  /api/client/v1/update/server/install:
+    post:
+      summary: 管理员安装服务端新版并重启
+      security:
+        - DeviceBearer: []
+      responses:
+        '202': { description: 服务端已开始准备更新 }
+        '403': { description: 仅全功能管理员可更新服务端，纯听模式返回 local_only }
+        '409': { description: 当前不可安装 }
+
+  /api/client/v1/ping:
+    get:
+      summary: 免登录极简探活与防串服校验
+      tags: [Discovery]
+      responses:
+        '200':
+          description: 服务可达
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PingResponse'
+
+  /api/client/v1/pair:
+    post:
+      summary: 客户端发起 6 位配对码会话
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceMetaRequest'
+      responses:
+        '201':
+          description: 配对会话已创建
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, code, status, expires_at, expires_in]
+                properties:
+                  id:
+                    type: string
+                  code:
+                    type: string
+                    pattern: '^[0-9]{6}$'
+                  status:
+                    type: string
+                  expires_at:
+                    type: string
+                    format: date-time
+                  expires_in:
+                    type: integer
+        '400':
+          description: 设备元信息无效
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/client/v1/pair/{id}:
+    get:
+      summary: 客户端轮询 6 位码配对状态（批准后仅返回一次设备令牌）
+      tags: [Auth]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: 当前配对状态；approved 时附带一次性 token、device 与 server_id
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, status]
+                properties:
+                  id:
+                    type: string
+                  status:
+                    type: string
+                    enum: [pending, approved, rejected, consumed, expired]
+                  expires_at:
+                    type: string
+                    format: date-time
+                  token:
+                    type: string
+                  device:
+                    $ref: '#/components/schemas/ClientDevice'
+                  server_id:
+                    type: string
+        '404':
+          description: 配对请求不存在
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/client/v1/pair/approve:
+    post:
+      summary: 按 6 位码或配对 ID 确认配对，成员仅能批准给自己
+      tags: [AdminDevices]
+      security:
+        - WebSession: []
+        - DeviceBearer: []
+        - AdminAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id:
+                  type: string
+                code:
+                  type: string
+                name:
+                  type: string
+      responses:
+        '200':
+          description: 配对已确认
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  pairing_id:
+                    type: string
+                  device:
+                    $ref: '#/components/schemas/ClientDevice'
+        '404':
+          description: 未找到待确认配对
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '410':
+          description: 配对码已过期
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/client/v1/pair/{id}/approve:
+    post:
+      summary: 确认配对（管理员可指定归属成员，成员仅能批准给自己）
+      tags: [AdminDevices]
+      security:
+        - WebSession: []
+        - DeviceBearer: []
+        - AdminAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                user_id:
+                  type: integer
+                  format: int64
+                  description: 可选，归属用户 ID（仅管理员可指定他人）
+      responses:
+        '200':
+          description: 配对已确认
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  pairing_id:
+                    type: string
+                  device:
+                    $ref: '#/components/schemas/ClientDevice'
+
+  /api/client/v1/pair/{id}/reject:
+    post:
+      summary: 管理员拒绝配对请求
+      tags: [AdminDevices]
+      security:
+        - AdminAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: 已拒绝
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+
+  /api/client/v1/pair/qr/create:
+    post:
+      summary: 生成一次性配对二维码令牌
+      tags: [AdminDevices]
+      security:
+        - WebSession: []
+        - DeviceBearer: []
+        - AdminAuth: []
+      responses:
+        '201':
+          description: 二维码令牌已创建
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, qr_token, qr_payload, server_id, expires_at, expires_in]
+                properties:
+                  id:
+                    type: string
+                  qr_token:
+                    type: string
+                  qr_payload:
+                    type: string
+                  server_id:
+                    type: string
+                  expires_at:
+                    type: string
+                    format: date-time
+                  expires_in:
+                    type: integer
+
+  /api/client/v1/pair/qr:
+    post:
+      summary: 客户端扫码一步换取设备专属 Bearer Token
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/DeviceMetaRequest'
+                - type: object
+                  required: [qr_token]
+                  properties:
+                    qr_token:
+                      type: string
+      responses:
+        '200':
+          description: 配对成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthTokenResponse'
+        '410':
+          description: 二维码已失效或已使用
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/client/v1/auth:
+    post:
+      summary: 使用用户名与密码换取设备专属 Bearer Token（只有管理员时可省略 username；有家庭成员后省略返回 400 username_required）
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/DeviceMetaRequest'
+                - type: object
+                  required: [password]
+                  properties:
+                    username:
+                      type: string
+                      description: 用户名（只有管理员时可省略；有家庭成员后必填）
+                    password:
+                      type: string
+                      format: password
+      responses:
+        '200':
+          description: 鉴权成功并颁发设备令牌
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthTokenResponse'
+        '401':
+          description: 用户名或密码不正确
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: 尝试过于频繁触发限流
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/client/v1/me:
+    get:
+      summary: 获取当前设备所属用户身份与权限能力
+      parameters:
+        - name: X-TrackFerry-Experience
+          in: header
+          description: 传 1 时返回当前服务端标识和有效播放体验。权限裁决始终生效。
+          schema: { type: string, enum: ['1'] }
+      tags: [Auth]
+      security:
+        - DeviceBearer: []
+      responses:
+        '200':
+          description: 当前用户与权限摘要
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientMeResponse'
+        '401':
+          description: 未登录或设备令牌已失效
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/client/v1/network/ack:
+    post:
+      summary: 回报本机已接收并保存的在外地址
+      tags: [Auth]
+      security:
+        - DeviceBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                away_url:
+                  type: string
+      responses:
+        '204':
+          description: 已记录同步状态
+        '401':
+          description: 未登录或设备令牌已失效
+
+  /api/client/v1/me/experience:
+    put:
+      summary: 切换当前原生客户端的播放体验
+      tags: [Auth]
+      security:
+        - DeviceBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [mode]
+              additionalProperties: false
+              properties:
+                mode:
+                  type: string
+                  enum: [local_player, home_control]
+      responses:
+        '200':
+          description: 当前设备播放体验已更新
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [experience]
+                properties:
+                  experience:
+                    $ref: '#/components/schemas/PlaybackExperience'
+        '400':
+          description: 播放体验无效
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 设备令牌失效
+        '403':
+          description: 账号被锁定为纯听模式
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/client/v1/logout:
+    post:
+      summary: 注销并即时吊销当前设备令牌
+      tags: [Auth]
+      security:
+        - DeviceBearer: []
+      responses:
+        '200':
+          description: 已注销
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+
+  /api/client/v1/devices:
+    get:
+      summary: 查看当前账号可管理的已配对设备和待确认请求
+      tags: [AdminDevices]
+      security:
+        - WebSession: []
+        - DeviceBearer: []
+        - AdminAuth: []
+      responses:
+        '200':
+          description: 设备列表
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [devices, pending_pairings]
+                properties:
+                  devices:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ClientDevice'
+                  pending_pairings:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ClientPairing'
+
+  /api/client/v1/devices/{id}:
+    patch:
+      summary: 修改有权管理的客户端设备名称
+      tags: [AdminDevices]
+      security:
+        - WebSession: []
+        - DeviceBearer: []
+        - AdminAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 40
+      responses:
+        '200':
+          description: 已更新
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientDevice'
+        '404':
+          description: 设备不存在
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      summary: 即时吊销有权管理的客户端设备
+      tags: [AdminDevices]
+      security:
+        - WebSession: []
+        - DeviceBearer: []
+        - AdminAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: 已吊销
+        '404':
+          description: 设备不存在
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/client/v1/library/sync:
+    get:
+      summary: 按曲库版本号增量或全量同步曲库镜像
+      tags: [Library]
+      security:
+        - DeviceBearer: []
+      parameters:
+        - name: since
+          in: query
+          schema:
+            type: integer
+            format: int64
+            default: 0
+          description: 客户端当前持有的曲库版本号；0 或过旧时返回 full_sync=true
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 200
+            maximum: 1000
+        - name: cursor
+          in: query
+          schema:
+            type: integer
+            format: int64
+            default: 0
+          description: full_sync 模式下的分页游标
+      responses:
+        '200':
+          description: 同步批次数据
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibrarySyncResponse'
+
+  /api/client/v1/stream/{ref}:
+    get:
+      summary: 在线音频流（支持 Range 断点续传、ETag 与音质转码）
+      tags: [Media]
+      security:
+        - DeviceBearer: []
+      parameters:
+        - name: ref
+          in: path
+          required: true
+          schema:
+            type: string
+          description: 曲目 ID（如 `42`、`track:42`）或线上引用（`online:<key>`）
+        - name: quality
+          in: query
+          schema:
+            type: string
+            enum: [original, '320', '192', '128']
+            default: original
+        - name: codec
+          in: query
+          schema:
+            type: string
+            enum: [mp3, aac]
+        - name: Range
+          in: header
+          schema:
+            type: string
+            example: bytes=0-65535
+        - name: If-None-Match
+          in: header
+          schema:
+            type: string
+      responses:
+        '200':
+          description: 完整音频流
+          headers:
+            ETag:
+              schema:
+                type: string
+            Accept-Ranges:
+              schema:
+                type: string
+        '206':
+          description: 分片音频流（Partial Content）
+          headers:
+            Content-Range:
+              schema:
+                type: string
+            ETag:
+              schema:
+                type: string
+        '304':
+          description: ETag 未变更
+        '400':
+          description: 参数错误
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 曲目不存在
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/client/v1/download/{ref}:
+    get:
+      summary: 离线下载音频（支持 Range 断点续传、ETag、音质档位与 Content-Disposition）
+      tags: [Media]
+      security:
+        - DeviceBearer: []
+      parameters:
+        - name: ref
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: quality
+          in: query
+          schema:
+            type: string
+            enum: [original, '320', '192', '128']
+            default: original
+        - name: codec
+          in: query
+          schema:
+            type: string
+            enum: [mp3, aac]
+        - name: Range
+          in: header
+          schema:
+            type: string
+        - name: If-None-Match
+          in: header
+          schema:
+            type: string
+      responses:
+        '200':
+          description: 完整音频下载
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
+            ETag:
+              schema:
+                type: string
+        '206':
+          description: 断点续传分片
+        '304':
+          description: ETag 未变更
+
+  /api/client/v1/cover/{id}:
+    get:
+      summary: 获取曲目/专辑封面（不依赖飞牛音乐，本地曲库也可独立服务）
+      tags: [Media]
+      security:
+        - DeviceBearer: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: size
+          in: query
+          schema:
+            type: string
+            enum: ['160', '600', '1024']
+            default: '600'
+      responses:
+        '200':
+          description: 图片二进制
+          content:
+            image/*:
+              schema:
+                type: string
+                format: binary
+        '304':
+          description: ETag 未变更
+        '404':
+          description: 封面不存在
+
+  /api/client/v1/live:
+    get:
+      summary: 订阅实时事件流（SSE）
+      tags: [Live]
+      description: 带平台和架构参数时还会推送 update 事件，数据结构与 GET /api/client/v1/update 一致。
+      parameters:
+        - { name: platform, in: query, schema: { type: string, enum: [android, windows] } }
+        - { name: arch, in: query, schema: { type: string, enum: [universal, x64] } }
+      security:
+        - DeviceBearer: []
+        - DeviceQueryToken: []
+      responses:
+        '200':
+          description: text/event-stream 事件流。使用模式变更后收到 experience_changed 时重读身份。
+          content:
+            text/event-stream:
+              schema:
+                type: string
+        '403':
+          description: 纯听模式不订阅家庭事件，错误码 local_only
+
+  /api/client/v1/search:
+    get:
+      summary: 搜索曲库与线上音源
+      tags: [Music]
+      security:
+        - DeviceBearer: []
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+            maxLength: 100
+        - name: scope
+          in: query
+          schema:
+            type: string
+            enum: [library, online, all]
+            default: library
+      responses:
+        '200':
+          description: 搜索结果
+
+  /api/client/v1/lyrics:
+    get:
+      summary: 读取曲库或线上曲目歌词及偏移
+      tags: [Music]
+      security:
+        - DeviceBearer: []
+      parameters:
+        - name: track
+          in: query
+          schema:
+            type: integer
+            format: int64
+        - name: online
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: 歌词文本与 offset_ms
+
+  /api/client/v1/tracks/{id}/lyrics:
+    get:
+      summary: 按曲目编号读取歌词
+      tags: [Music]
+      security:
+        - DeviceBearer: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: 歌词和偏移量
+
+  /api/client/v1/tracks/{id}/lyrics/offset:
+    put:
+      summary: 按曲目编号更新歌词偏移
+      tags: [Music]
+      security:
+        - DeviceBearer: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [offset_ms]
+              properties:
+                offset_ms:
+                  type: integer
+                  minimum: -60000
+                  maximum: 60000
+      responses:
+        '200':
+          description: 已保存歌词偏移
+
+  /api/client/v1/lyrics/offset:
+    put:
+      summary: 更新曲目歌词偏移（毫秒，范围 ±60000，与网页/电视共用）
+      tags: [Music]
+      security:
+        - DeviceBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [track_id, offset_ms]
+              properties:
+                track_id:
+                  type: integer
+                  format: int64
+                offset_ms:
+                  type: integer
+                  minimum: -60000
+                  maximum: 60000
+      responses:
+        '200':
+          description: 已保存
+
+  /api/client/v1/favorites:
+    get:
+      summary: 获取收藏列表
+      tags: [Music]
+      security:
+        - DeviceBearer: []
+      parameters:
+        - name: from
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+        - name: source
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: 收藏列表。按 entries 的原始条目数推进 from，缺少 entries 时使用 tracks，直到 total。
+    post:
+      summary: 添加收藏（曲库曲目或线上歌曲）
+      tags: [Music]
+      security:
+        - DeviceBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                track_id:
+                  type: integer
+                  format: int64
+                online:
+                  type: string
+                title:
+                  type: string
+                artist:
+                  type: string
+                targets:
+                  type: array
+                  items:
+                    type: string
+      responses:
+        '200':
+          description: 收藏操作结果。favorite 为当前状态，targets 中每个目标分别报告 changed、unchanged、queued、failed 或 skipped。
+    delete:
+      summary: 取消收藏
+      tags: [Music]
+      security:
+        - DeviceBearer: []
+      parameters:
+        - name: track_id
+          in: query
+          schema:
+            type: integer
+            format: int64
+        - name: online
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: 取消收藏操作结果。读取 favorite 和 targets 判断实际状态及各目标结果。
+
+  /api/client/v1/playlists:
+    get:
+      summary: 获取歌单列表
+      tags: [Music]
+      security:
+        - DeviceBearer: []
+      responses:
+        '200':
+          description: 歌单列表
+
+  /api/client/v1/playlists/{id}:
+    get:
+      summary: 获取歌单详情与共享进度
+      tags: [Music]
+      security:
+        - DeviceBearer: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: 歌单详情。entries 保留顺序、重复、在线和暂不可播条目，tracks 仅包含曲库歌曲。
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [entries, tracks, total, listening]
+                properties:
+                  entries:
+                    type: array
+                    items:
+                      type: object
+                  tracks:
+                    type: array
+                    items:
+                      type: object
+                  total:
+                    type: integer
+                  listening:
+                    type: object
+                  resume:
+                    type: [object, 'null']
+
+  /api/client/v1/playlists/{id}/progress:
+    put:
+      summary: 上报歌单共享播放进度
+      tags: [Music]
+      security:
+        - DeviceBearer: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                track_id:
+                  type: integer
+                  format: int64
+                online:
+                  type: string
+                position_ms:
+                  type: integer
+                  format: int64
+                finished:
+                  type: boolean
+                session_ms:
+                  type: integer
+                  format: int64
+                sampled_ms:
+                  type: integer
+                  format: int64
+      responses:
+        '200':
+          description: 进度已记录
+
+  /api/client/v1/charts:
+    get:
+      summary: 获取支持的榜单平台与榜单列表
+      tags: [Music]
+      security:
+        - DeviceBearer: []
+      responses:
+        '200':
+          description: 榜单总览
+
+  /api/client/v1/charts/{platform}:
+    get:
+      summary: 获取指定平台的全部榜单及曲库命中摘要
+      tags: [Music]
+      security:
+        - DeviceBearer: []
+      parameters:
+        - name: platform
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: 平台榜单列表
+
+  /api/client/v1/charts/{platform}/{key}:
+    get:
+      summary: 获取单张榜单明细
+      tags: [Music]
+      security:
+        - DeviceBearer: []
+      parameters:
+        - name: platform
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: key
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: 榜单条目
+
+  /api/client/v1/comments:
+    get:
+      summary: 获取歌曲热评
+      tags: [Music]
+      security:
+        - DeviceBearer: []
+      parameters:
+        - name: title
+          in: query
+          schema:
+            type: string
+        - name: artist
+          in: query
+          schema:
+            type: string
+        - name: online
+          in: query
+          schema:
+            type: string
+        - name: tab
+          in: query
+          schema:
+            type: string
+        - name: offset
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: 热评列表
+
+  /api/client/v1/outputs:
+    get:
+      summary: 获取可用于播放接力的小爱音箱与电视/投屏设备列表
+      tags: [Outputs]
+      security:
+        - DeviceBearer: []
+      responses:
+        '200':
+          description: 输出设备列表。纯听模式返回空列表，不访问家庭设备。
+          content:
+            application/json:
+              example: { speakers: [], tvs: [], now_ms: 1700000000000 }
+              schema:
+                type: object
+                required: [speakers, tvs, now_ms]
+                properties:
+                  speakers:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/OutputDevice'
+                  tvs:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/OutputDevice'
+                  now_ms:
+                    type: integer
+                    format: int64
+
+  /api/client/v1/outputs/{id}/snapshot:
+    get:
+      summary: 读取电视或投放设备当前播放快照
+      tags: [Outputs]
+      security:
+        - DeviceBearer: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: 电视播放状态和当前队列
+        '403':
+          description: 纯听模式禁止读取快照，错误码 local_only
+        '409':
+          description: 设备离线
+
+  /api/client/v1/outputs/{id}/commands:
+    post:
+      summary: 向电视或投放设备发送播放控制指令
+      tags: [Outputs]
+      security:
+        - DeviceBearer: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: 设备已确认操作
+        '403':
+          description: 纯听模式禁止远程控制，错误码 local_only
+        '202':
+          description: 指令已下发，尚未确认
+        '409':
+          description: 设备离线、队列已变化或未确认
+        '400':
+          description: 参数无效
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/client/v1/handoff:
+    post:
+      summary: 将当前播放队列与进度接力至小爱音箱或电视
+      tags: [Outputs]
+      security:
+        - DeviceBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HandoffRequest'
+      responses:
+        '200':
+          description: 目标已确认接力
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [confirmed]
+                properties:
+                  confirmed:
+                    type: boolean
+                    enum: [true]
+        '403':
+          description: 纯听模式禁止接力，错误码 local_only
+        '504':
+          description: 目标未及时确认，源设备继续播放
+        '202':
+          description: 接力指令已下发，尚未确认
+        '400':
+          description: 参数无效
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 目标设备离线或当前不可接力
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'

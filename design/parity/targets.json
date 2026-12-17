@@ -1,0 +1,51 @@
+{
+  "说明": "要实测的页面与元素。selector 指向网页里的元素，原生端用同名 id 打 testTag（见 README）。网页改了类名而这里没跟上，parity.mjs 会直接报错。榜单页会请求真实在线平台，按项目约定不进比对。",
+  "viewport": { "width": 412, "height": 915 },
+  "specPreset": "night",
+  "shotScale": 2,
+  "shotTolerance": 0.004,
+  "pages": [
+    { "id": "home", "hash": "#/home", "ready": ".ctl-play", "mask": [] },
+    { "id": "search", "hash": "#/search", "ready": ".singers img.cover", "mask": [".singers"], "maskWhy": "推荐歌手每次随机抽，位置尺寸仍在 spec 里核" },
+    { "id": "library", "hash": "#/library", "ready": ".list-tile img.cover", "mask": [".shelf:has(.redraw)"], "maskWhy": "随手翻到的每次随机抽" },
+    { "id": "more", "hash": "#/more", "ready": "button.theme-pill", "mask": [] }
+  ],
+  "elements": [
+    { "id": "topbar.fish", "page": "home", "selector": "img.brand-fish", "compare": ["x", "y", "w", "h"] },
+    { "id": "topbar.wordmark", "page": "home", "selector": "img.brand-word", "compare": ["x", "y", "w", "h"] },
+    { "id": "home.cover", "page": "home", "selector": ".raft", "compare": ["x", "y", "w", "h", "radius"] },
+    { "id": "home.hint", "page": "home", "selector": ".words .title > *", "compare": ["y", "h", "fontSize", "fontWeight"] },
+    { "id": "home.title", "page": "home", "selector": ".words .title > *", "nth": 1, "compare": ["y", "h", "fontSize", "fontWeight", "lineHeight"] },
+    { "id": "home.prev", "page": "home", "selector": ".ctl-play > *", "nth": 1, "compare": ["x", "y", "w", "h", "radius"] },
+    { "id": "home.play", "page": "home", "selector": ".ctl-play > *", "nth": 2, "compare": ["x", "y", "w", "h", "radius"] },
+    { "id": "home.outputChip", "page": "home", "selector": ".deck-foot .chip", "compare": ["x", "y", "h", "radius", "fontSize"] },
+    { "id": "home.footButton", "page": "home", "selector": ".foot-btn", "compare": ["x", "y", "w", "h", "radius"] },
+    { "id": "dock.capsule", "page": "home", "selector": "nav.capsule", "compare": ["x", "y", "w", "h", "radius"] },
+    { "id": "dock.lens", "page": "home", "selector": ".dock .lens", "compare": ["x", "y", "w", "h", "radius"] },
+    { "id": "dock.tab", "page": "home", "selector": "nav.capsule a", "nth": 1, "compare": ["x", "y", "w", "h", "radius"] },
+    { "id": "dock.tabLabel", "page": "home", "selector": "nav.capsule a span", "nth": 1, "compare": ["y", "h", "fontSize", "fontWeight"] },
+    { "id": "dock.orb", "page": "home", "selector": "a.orb", "compare": ["x", "y", "w", "h", "radius"] },
+    { "id": "search.outputChip", "page": "search", "selector": ".search-top .chip", "compare": ["y", "h", "radius"] },
+    { "id": "search.box", "page": "search", "selector": "form.search-box", "compare": ["x", "y", "w", "h", "radius"] },
+    { "id": "search.input", "page": "search", "selector": "form.search-box input", "compare": ["x", "y", "w", "h", "fontSize"] },
+    { "id": "search.sectionTitle", "page": "search", "selector": "header.search-head > *", "compare": ["x", "y", "h", "fontSize", "fontWeight"] },
+    { "id": "search.singer", "page": "search", "selector": ".singers > *", "nth": 1, "compare": ["x", "y", "w", "h"] },
+    { "id": "search.singerCover", "page": "search", "selector": ".singers img.cover", "nth": 1, "compare": ["x", "y", "w", "h", "radius"] },
+    { "id": "library.outputChip", "page": "library", "selector": ".library-output .chip", "compare": ["x", "y", "h", "radius"] },
+    { "id": "library.title", "page": "library", "selector": ".lib-head h1", "compare": ["y", "h", "fontSize", "fontWeight"] },
+    { "id": "library.search", "page": "library", "selector": "a.lib-search", "compare": ["x", "y", "w", "h", "radius"] },
+    { "id": "library.shelfTitle", "page": "library", "selector": ".shelf-head h2", "nth": 1, "compare": ["y", "fontSize", "fontWeight"] },
+    { "id": "library.listTile", "page": "library", "selector": "li.list-tile", "compare": ["x", "y", "w", "h"] },
+    { "id": "library.listCover", "page": "library", "selector": "li.list-tile img.cover", "compare": ["w", "h", "radius"] },
+    { "id": "more.title", "page": "more", "selector": ".more-head > *", "compare": ["x", "y", "h", "fontSize", "fontWeight"] },
+    { "id": "more.themePill", "page": "more", "selector": "button.theme-pill", "compare": ["x", "y", "w", "h", "radius", "fontSize", "fontWeight"] },
+    { "id": "more.group", "page": "more", "selector": ".more-page > *", "nth": 1, "compare": ["x", "y", "w", "h", "radius"] },
+    { "id": "more.row", "page": "more", "selector": ".more-page > * > a, .more-page > * > button", "compare": ["x", "y", "w", "h", "padLeft", "padRight"] }
+  ],
+  "shots": [
+    { "page": "home", "presets": ["night", "obsidian", "mist", "paper"] },
+    { "page": "search", "presets": ["night", "mist"] },
+    { "page": "library", "presets": ["night", "mist"] },
+    { "page": "more", "presets": ["night", "mist"] }
+  ]
+}

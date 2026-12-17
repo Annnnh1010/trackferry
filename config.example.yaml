@@ -1,0 +1,38 @@
+# 可选的配置文件，放在 data/config.yaml。
+# 用 compose.yaml 里的环境变量就够了；两边都写时，环境变量优先。
+
+# 监听地址
+listen: ":18561"
+
+# 音箱取歌用的局域网地址（TRACKFERRY_URL）
+public_base_url: "http://192.168.1.10:18561"
+
+# 飞牛改过 HTTPS 端口时，可给自动查找一个完整地址（TRACKFERRY_FEINIU_URL）
+# feiniu_url: "https://192.168.1.10:8443"
+
+# 电视端连接端口，"off" 关闭电视端（TRACKFERRY_TV_LISTEN）
+tv_listen: ":18562"
+
+# 允许设为接管的音箱，写名字的一部分，"*" 为全部（TRACKFERRY_TAKEOVER）
+takeover_speakers: ["*"]
+
+# 去 GitHub 看有没有新版本（TRACKFERRY_UPDATE_CHECK）
+update_check: true
+
+# 投放到局域网里的 DLNA 和 Chromecast 设备（TRACKFERRY_CAST）
+cast: true
+
+# 无损转 MP3 用的 ffmpeg，空着用 PATH 里的（TRACKFERRY_FFMPEG）；默认镜像里没有，要用 :ffmpeg 镜像
+# ffmpeg: /usr/bin/ffmpeg
+
+# 音乐闹钟的法定放假安排，平时自动从 jsDelivr / GitHub 拉，不用填；这些都连不上时填一个
+# GitHub 加速地址或自己放的静态文件，{year} 换成年份（TRACKFERRY_HOLIDAY_URL）
+# holiday_url: https://你的加速服务/https://raw.githubusercontent.com/NateScarlet/holiday-cn/master/{year}.json
+
+# 洛雪（LX Music）自定义源脚本，本地 .js 路径或 http(s) 地址。填了以后，平台压着不给的歌
+# 先去问脚本要播放地址；脚本没覆盖的平台仍走平台自己的（TRACKFERRY_LX_SOURCE）
+# lx_source: "https://example.com/lx-source.js"
+
+# 容器内的目录，一般不用改
+data_dir: /data
+music_dir: /music  # 音乐文件夹（TRACKFERRY_MUSIC_DIR），能和其他曲库同时开

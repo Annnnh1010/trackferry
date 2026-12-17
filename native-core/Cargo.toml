@@ -1,0 +1,36 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/tf-core",
+    "crates/tf-dsp",
+    "crates/tf-audio-desktop",
+    "crates/tf-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+authors = ["TrackFerry Team"]
+
+[workspace.dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "2.0"
+rusqlite = { version = "0.32", features = ["bundled"] }
+ureq = { version = "2.10", default-features = false, features = ["json", "tls"] }
+symphonia = { version = "0.5", default-features = false, features = ["flac", "wav", "mp3", "aac", "alac", "isomp4", "pcm"] }
+tempfile = "3.13"
+
+# 发版包：跨 crate 内联与单代码单元，换更小更快的 libtf_core / tf_core.dll
+[profile.release]
+lto = true
+codegen-units = 1
+
+# 安卓包：在 release 基础上按体积优化、去调试符号。
+# tf-core 没有捕获 panic，跨 JNI 的 panic 本来就会中止，所以 abort 不改变行为。
+[profile.android]
+inherits = "release"
+opt-level = "z"
+strip = true
+panic = "abort"

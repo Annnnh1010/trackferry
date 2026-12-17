@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Keeps private data out, and what is committed tidy.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+bad=0
+fail() { echo "✗ $*" >&2; bad=1; }
+
+while IFS= read -r -d '' f; do
+  case "$f" in
+    .env.example) ;;
+    .private/* | data/* | */data/private/* | .env | .env.* | *.private.json | *.sqlite* | *.db) fail "$f 是私有数据，不能提交" ;;
+  esac
+  size="$(git cat-file -s ":$f")"
+  [ "$size" -le 3145728 ] || fail "$f 超过 3 MB"
+  case "$f" in scripts/hooks/pre-commit) continue ;; esac
+  if git show ":$f" | grep -aEq 'BEGIN [A-Z ]*PRIVATE KEY|(passToken|serviceToken|music-token)["'"'"']?[=:] *["'"'"']?[A-Za-z0-9+/_%-]{40,}'; then fail "$f 里像是有密钥或登录凭据"; fi
+done < <(git diff --cached --name-only --diff-filter=ACMR -z)
+
+git diff --cached --check >/dev/null || fail "有行尾空格或冲突标记：git diff --cached --check"
+go_files="$(git diff --cached --name-only --diff-filter=ACMR -- '*.go')"
+if [ -n "$go_files" ]; then
+  untidy="$(printf '%s\n' "$go_files" | xargs gofmt -l)"
+  [ -z "$untidy" ] || fail "没有 gofmt：$untidy"
+fi
+scripts/check-release.sh >/dev/null || fail "版本号不一致"
+
+# 网页是设计基准，原生端照它复刻（见 design/parity/README.md）。只在相关文件改了时跑，几秒内完成。
+staged="$(git diff --cached --name-only --diff-filter=ACMRD)"
+if grep -Eq '^(native-core/|windows-native/|android-native/|android-tv/|web/src/(lyrics|playlist)\.ts|scripts/.*native|internal/api/|docs/openapi-client-v1.yaml)' <<< "$staged" &&
+   { git cat-file -e :scripts/check-native.py 2>/dev/null || git cat-file -e HEAD:scripts/check-native.py 2>/dev/null; }; then
+  git show :scripts/check-native.py | python3 - --staged || fail "tf-core 暂存区契约检查未通过"
+fi
+if printf '%s\n' "$staged" | grep -Eq '^(web/src/app\.css|web/src/theme\.ts|design/tokens\.json|design/parity/token-map\.json)$'; then
+  node design/parity/parity.mjs tokens >/dev/null || { node design/parity/parity.mjs tokens >&2 || true; fail "主题颜色和 design/tokens.json 对不上"; }
+fi
+if printf '%s\n' "$staged" | grep -Eq '^(design/tokens\.json|design/generate\.py|android-native/.*/design/DesignTokens\.kt|windows-native/.*/Design/(DesignTokens\.cs|ThemeResources\.xaml))$'; then
+  python3 design/parity/check_generated.py >/dev/null 2>&1 || { python3 design/parity/check_generated.py || true; fail "各端令牌代码不是从 tokens.json 生成的"; }
+fi
+# 播放列表规则各端一份（design/list-rules.json）：页数、单曲跟多少首、「接下来」怎么排，哪一端都不许另写
+if printf '%s\n' "$staged" | grep -Eq '^(design/(list-rules\.json|generate_list_rules\.py|parity/check_list_rules\.py)|internal/.*\.go|web/src/.*\.tsx?|android-native/.*\.kt|android-tv/.*\.kt|windows-native/.*\.cs|native-core/.*\.rs)$'; then
+  python3 design/parity/check_list_rules.py >/dev/null 2>&1 || { python3 design/parity/check_list_rules.py || true; fail "各端播放列表规则不一致"; }
+fi
+if printf '%s\n' "$staged" | grep -Eq '^android-native/.*\.kt$'; then
+  node design/parity/literals.mjs >/dev/null 2>&1 || { node design/parity/literals.mjs || true; fail "原生端新增了写死的颜色或尺寸"; }
+fi
+exit $bad

@@ -1,0 +1,85 @@
+<Page
+    x:Class="TrackFerry.Desktop.Pages.PlaylistDetailPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:TrackFerry.Desktop.Controls"
+    xmlns:pages="using:TrackFerry.Desktop.Pages"
+    Background="Transparent">
+
+    <Grid Padding="32,10,32,0" RowSpacing="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- 杂志级无框歌单头部（高清 160×160 真实封面） -->
+        <Grid ColumnSpacing="24">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Width="160" Height="160" CornerRadius="16" Background="{ThemeResource TfElevatedBrush}" BorderBrush="{ThemeResource TfLineBrush}" BorderThickness="1">
+                <Image x:Name="PlaylistCoverImage" Stretch="UniformToFill" />
+            </Border>
+
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="8">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <Button Style="{StaticResource TfIconButtonStyle}" Click="OnBackClick" Padding="4,2">
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <controls:MorphIcon Kind="Back" Size="11" Foreground="{ThemeResource TfInk2Brush}" />
+                            <TextBlock Text="返回" FontSize="12" Foreground="{ThemeResource TfInk3Brush}" />
+                        </StackPanel>
+                    </Button>
+                    <TextBlock x:Name="PlaylistMetaTag" Text="精选歌单" FontSize="12" Foreground="{ThemeResource TfStoneBrush}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                </StackPanel>
+
+                <TextBlock x:Name="PlaylistTitleText" Text="深夜编码与渡轮甲板" FontSize="28" FontWeight="Bold" Foreground="{ThemeResource TfInkBrush}" />
+                <TextBlock x:Name="PlaylistDescText" FontSize="13" Foreground="{ThemeResource TfInk2Brush}" TextWrapping="Wrap" MaxLines="2" />
+
+                <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,6,0,0">
+                    <Button Style="{StaticResource TfPrimaryButtonStyle}" Click="OnPlayPlaylistClick">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <controls:MorphIcon Kind="Play" Size="11" />
+                            <TextBlock x:Name="PlayPlaylistText" Text="播放全部" FontSize="13" FontWeight="SemiBold" />
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource TfSecondaryButtonStyle}" x:Name="PushPlaylistBtn" Click="OnPushPlaylistClick">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <controls:MorphIcon Kind="Speaker" Size="12" Foreground="{ThemeResource TfStoneHiBrush}" />
+                            <TextBlock Text="推到音箱" FontSize="12.5" Foreground="{ThemeResource TfInkBrush}" />
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource TfIconButtonStyle}" Click="OnDownloadAllClick" Padding="15,8" BorderBrush="{ThemeResource TfLineBrush}">
+                        <TextBlock Text="全部离线缓存" FontSize="12.5" Foreground="{ThemeResource TfInk2Brush}" />
+                    </Button>
+                </StackPanel>
+            </StackPanel>
+        </Grid>
+
+        <!-- 跨端歌单进度记忆条 -->
+        <Border
+            x:Name="ResumeBanner"
+            Grid.Row="1"
+            Visibility="Collapsed"
+            Padding="14,10"
+            CornerRadius="12"
+            Background="{ThemeResource TfElevatedBrush}"
+            BorderBrush="{ThemeResource TfStoneBrush}"
+            BorderThickness="1">
+            <Grid ColumnSpacing="10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <FontIcon Glyph="&#xE81C;" FontSize="14" VerticalAlignment="Center" Foreground="{ThemeResource TfStoneBrush}" />
+                <TextBlock x:Name="ResumeBannerText" Grid.Column="1" Text="上次听到" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{ThemeResource TfInkBrush}" />
+                <Button Grid.Column="2" Style="{StaticResource TfSecondaryButtonStyle}" Content="从头播放" Click="OnPlayFromStartClick" />
+            </Grid>
+        </Border>
+
+        <pages:TrackTableView x:Name="PlaylistTrackTable" Grid.Row="2" />
+    </Grid>
+</Page>

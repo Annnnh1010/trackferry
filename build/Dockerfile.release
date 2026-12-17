@@ -1,0 +1,14 @@
+# Published image: packs the binaries that scripts/publish.sh built for each platform.
+FROM scratch
+ARG TARGETARCH
+COPY dist/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
+COPY dist/${TARGETARCH}/trackferry /trackferry
+# The shared volume takes this directory's owner. dist/run is made empty by scripts/publish.sh:
+# build/run is the local test instance (its database, admin token, logs, music) and stays out.
+COPY --chown=10001:10001 dist/run /run/trackferry
+# Starts as root only to hand /data over, then becomes PUID:PGID (10001 unless set).
+ENV TRACKFERRY_CONFIG=/data/config.yaml TZ=Asia/Shanghai
+EXPOSE 18561
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 CMD ["/trackferry", "healthcheck"]
+ENTRYPOINT ["/trackferry"]
+CMD ["serve"]

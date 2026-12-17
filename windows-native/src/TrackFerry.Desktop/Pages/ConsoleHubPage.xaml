@@ -1,0 +1,226 @@
+<Page
+    x:Class="TrackFerry.Desktop.Pages.ConsoleHubPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:TrackFerry.Desktop.Controls"
+    Background="Transparent">
+
+    <Grid>
+        <!-- 模式 A：去卡片化、无右裁断、拉满宽度的极简细线列表（对齐 Web 端 More.tsx 的克制质感） -->
+        <ScrollViewer x:Name="MoreIndexView" VerticalScrollBarVisibility="Auto">
+            <StackPanel HorizontalAlignment="Stretch" Spacing="26" Padding="32,12,32,116">
+                <StackPanel Spacing="4">
+                    <TextBlock Text="更多" FontSize="28" FontWeight="SemiBold" Foreground="{ThemeResource TfInkBrush}" />
+                    <TextBlock Text="管理播放设备、语音口令和服务器" FontSize="13" Foreground="{ThemeResource TfInk2Brush}" />
+                </StackPanel>
+
+                <!-- 分组 1：设备与播放（干净细线分隔，零笨重白盒边框） -->
+                <StackPanel Spacing="0">
+                    <TextBlock Text="设备与播放" FontSize="11.5" FontWeight="SemiBold" Foreground="{ThemeResource TfInk3Brush}" Margin="2,0,0,8" />
+                    <Border Height="1" Background="{ThemeResource TfLineBrush}" />
+
+                    <Button Style="{StaticResource TfIconButtonStyle}" Tag="speakers" Click="OnMoreItemClick" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="4,15">
+                        <Grid ColumnSpacing="14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Border Width="32" Height="32" CornerRadius="9" Background="{ThemeResource TfElevatedBrush}" BorderBrush="{ThemeResource TfLineBrush}" BorderThickness="1" Padding="4">
+                                <Image x:Name="XiaomiIconImg" Stretch="Uniform" />
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                <TextBlock Text="音箱" FontSize="15" FontWeight="SemiBold" Foreground="{ThemeResource TfInkBrush}" />
+                                <TextBlock x:Name="SpeakersSummaryText" Text="小爱音箱接管、音乐闹钟与 AI 问答" FontSize="12" Foreground="{ThemeResource TfInk2Brush}" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <Ellipse x:Name="SpeakersAlertDot" Width="7" Height="7" Fill="{ThemeResource TfStoneBrush}" Visibility="Collapsed" />
+                                <TextBlock x:Name="SpeakersStateBadge" Text="读取中…" FontSize="12" Foreground="{ThemeResource TfInk3Brush}" />
+                                <controls:MorphIcon Kind="Right" Size="11" Foreground="{ThemeResource TfInk3Brush}" />
+                            </StackPanel>
+                        </Grid>
+                    </Button>
+                    <Border Height="1" Background="{ThemeResource TfLineBrush}" />
+
+                    <Button Style="{StaticResource TfIconButtonStyle}" Tag="tv" Click="OnMoreItemClick" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="4,15">
+                        <Grid ColumnSpacing="14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Border Width="32" Height="32" CornerRadius="9" Background="{ThemeResource TfElevatedBrush}" BorderBrush="{ThemeResource TfLineBrush}" BorderThickness="1">
+                                <controls:MorphIcon Kind="Tv" Size="14" Foreground="{ThemeResource TfStoneHiBrush}" />
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                <TextBlock Text="电视和投放" FontSize="15" FontWeight="SemiBold" Foreground="{ThemeResource TfInkBrush}" />
+                                <TextBlock Text="配对电视端播放，或发现局域网 DLNA / Chromecast" FontSize="12" Foreground="{ThemeResource TfInk2Brush}" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                            <controls:MorphIcon Grid.Column="2" Kind="Right" Size="11" Foreground="{ThemeResource TfInk3Brush}" />
+                        </Grid>
+                    </Button>
+                    <Border Height="1" Background="{ThemeResource TfLineBrush}" />
+                </StackPanel>
+
+                <!-- 分组 2：语音与路由 -->
+                <StackPanel Spacing="0">
+                    <TextBlock Text="语音与路由" FontSize="11.5" FontWeight="SemiBold" Foreground="{ThemeResource TfInk3Brush}" Margin="2,0,0,8" />
+                    <Border Height="1" Background="{ThemeResource TfLineBrush}" />
+
+                    <Button Style="{StaticResource TfIconButtonStyle}" Tag="say" Click="OnMoreItemClick" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="4,15">
+                        <Grid ColumnSpacing="14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Border Width="32" Height="32" CornerRadius="9" Background="{ThemeResource TfElevatedBrush}" BorderBrush="{ThemeResource TfLineBrush}" BorderThickness="1">
+                                <controls:MorphIcon Kind="Mic" Size="14" Foreground="{ThemeResource TfStoneHiBrush}" />
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                <TextBlock Text="怎么说" FontSize="15" FontWeight="SemiBold" Foreground="{ThemeResource TfInkBrush}" />
+                                <TextBlock Text="按你的曲库拼口令、当场测试解析、查看声波打断规则" FontSize="12" Foreground="{ThemeResource TfInk2Brush}" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                            <controls:MorphIcon Grid.Column="2" Kind="Right" Size="11" Foreground="{ThemeResource TfInk3Brush}" />
+                        </Grid>
+                    </Button>
+                    <Border Height="1" Background="{ThemeResource TfLineBrush}" />
+
+                    <Button Style="{StaticResource TfIconButtonStyle}" Tag="flow" Click="OnMoreItemClick" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="4,15">
+                        <Grid ColumnSpacing="14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Border Width="32" Height="32" CornerRadius="9" Background="{ThemeResource TfElevatedBrush}" BorderBrush="{ThemeResource TfLineBrush}" BorderThickness="1">
+                                <controls:MorphIcon Kind="Handoff" Size="14" Foreground="{ThemeResource TfStoneHiBrush}" />
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                <TextBlock Text="流转" FontSize="15" FontWeight="SemiBold" Foreground="{ThemeResource TfInkBrush}" />
+                                <TextBlock x:Name="FlowSummaryText" Text="查看听到、查库、接管与出声每一步耗时" FontSize="12" Foreground="{ThemeResource TfInk2Brush}" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                            <controls:MorphIcon Grid.Column="2" Kind="Right" Size="11" Foreground="{ThemeResource TfInk3Brush}" />
+                        </Grid>
+                    </Button>
+                    <Border Height="1" Background="{ThemeResource TfLineBrush}" />
+                </StackPanel>
+
+                <!-- 分组 3：系统与服务端 -->
+                <StackPanel Spacing="0">
+                    <TextBlock Text="系统与服务端" FontSize="11.5" FontWeight="SemiBold" Foreground="{ThemeResource TfInk3Brush}" Margin="2,0,0,8" />
+                    <Border Height="1" Background="{ThemeResource TfLineBrush}" />
+
+                    <Button Style="{StaticResource TfIconButtonStyle}" Tag="settings" Click="OnMoreItemClick" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="4,15">
+                        <Grid ColumnSpacing="14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Border Width="32" Height="32" CornerRadius="9" Background="{ThemeResource TfElevatedBrush}" BorderBrush="{ThemeResource TfLineBrush}" BorderThickness="1">
+                                <controls:MorphIcon Kind="Settings" Size="14" Foreground="{ThemeResource TfStoneHiBrush}" />
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                <TextBlock Text="设置" FontSize="15" FontWeight="SemiBold" Foreground="{ThemeResource TfInkBrush}" />
+                                <TextBlock Text="音频输出、曲库来源、小爱账号、找歌与设备安全" FontSize="12" Foreground="{ThemeResource TfInk2Brush}" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                            <controls:MorphIcon Grid.Column="2" Kind="Right" Size="11" Foreground="{ThemeResource TfInk3Brush}" />
+                        </Grid>
+                    </Button>
+                    <Border Height="1" Background="{ThemeResource TfLineBrush}" />
+
+                    <Button Style="{StaticResource TfIconButtonStyle}" Tag="partners" Click="OnMoreItemClick" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="4,15">
+                        <Grid ColumnSpacing="14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Border Width="32" Height="32" CornerRadius="9" Background="{ThemeResource TfElevatedBrush}" BorderBrush="{ThemeResource TfLineBrush}" BorderThickness="1">
+                                <controls:MorphIcon Kind="Favorite" Size="14" Foreground="{ThemeResource TfHeartBrush}" />
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                <TextBlock Text="同路人" FontSize="15" FontWeight="SemiBold" Foreground="{ThemeResource TfInkBrush}" />
+                                <TextBlock Text="心意榜、光荣墙、专属登船证与上船方式" FontSize="12" Foreground="{ThemeResource TfInk2Brush}" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                            <controls:MorphIcon Grid.Column="2" Kind="Right" Size="11" Foreground="{ThemeResource TfInk3Brush}" />
+                        </Grid>
+                    </Button>
+                    <Border Height="1" Background="{ThemeResource TfLineBrush}" />
+
+                    <Button Style="{StaticResource TfIconButtonStyle}" Tag="connection" Click="OnMoreItemClick" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="4,15">
+                        <Grid ColumnSpacing="14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Border Width="32" Height="32" CornerRadius="9" Background="{ThemeResource TfElevatedBrush}" BorderBrush="{ThemeResource TfLineBrush}" BorderThickness="1">
+                                <controls:MorphIcon Kind="Connect" Size="14" Foreground="{ThemeResource TfStoneHiBrush}" />
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                <TextBlock Text="连接服务器" FontSize="15" FontWeight="SemiBold" Foreground="{ThemeResource TfInkBrush}" />
+                                <TextBlock x:Name="ConnectionSummaryText" Text="配置 TrackFerry 服务端地址或切换沙盒模式" FontSize="12" Foreground="{ThemeResource TfInk2Brush}" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                            <controls:MorphIcon Grid.Column="2" Kind="Right" Size="11" Foreground="{ThemeResource TfInk3Brush}" />
+                        </Grid>
+                    </Button>
+                    <Border Height="1" Background="{ThemeResource TfLineBrush}" />
+                    <Button Style="{StaticResource TfIconButtonStyle}" Tag="diagnostics" Click="OnMoreItemClick" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="4,15">
+                        <Grid ColumnSpacing="14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Border Width="32" Height="32" CornerRadius="9" Background="{ThemeResource TfElevatedBrush}" BorderBrush="{ThemeResource TfLineBrush}" BorderThickness="1">
+                                <controls:MorphIcon Kind="Notes" Size="14" Foreground="{ThemeResource TfStoneHiBrush}" />
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                <TextBlock Text="诊断日志" FontSize="15" FontWeight="SemiBold" Foreground="{ThemeResource TfInkBrush}" />
+                                <TextBlock Text="闪退、播放和网络报错都记在这台电脑上，出问题时导出文件发给开发者" FontSize="12" Foreground="{ThemeResource TfInk2Brush}" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                            <controls:MorphIcon Grid.Column="2" Kind="Right" Size="11" Foreground="{ThemeResource TfInk3Brush}" />
+                        </Grid>
+                    </Button>
+                    <Border Height="1" Background="{ThemeResource TfLineBrush}" />
+                </StackPanel>
+
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- 模式 B：三级子页承载区 -->
+        <Grid x:Name="SubPageHost" Visibility="Collapsed">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <Grid Padding="28,10,28,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <Button Style="{StaticResource TfIconButtonStyle}" Click="OnBackClick" Padding="8,6">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <controls:MorphIcon Kind="Back" Size="12" />
+                            <TextBlock x:Name="ParentTitleText" Text="更多" FontSize="13" Foreground="{ThemeResource TfInk2Brush}" />
+                        </StackPanel>
+                    </Button>
+                    <TextBlock Text="/" FontSize="13" Foreground="{ThemeResource TfInk3Brush}" VerticalAlignment="Center" />
+                    <TextBlock x:Name="SubPageTitleText" Text="设置" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource TfInkBrush}" VerticalAlignment="Center" />
+                </StackPanel>
+                <HyperlinkButton x:Name="ClaimLink" Grid.Column="1" Visibility="Collapsed" NavigateUri="https://tfapi.iuio.de/claim" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <controls:MorphIcon Kind="Edit" Size="12" Foreground="{ThemeResource TfStoneHiBrush}" />
+                        <TextBlock Text="凭单号修改我的名片" FontSize="13" Foreground="{ThemeResource TfInkBrush}" />
+                    </StackPanel>
+                </HyperlinkButton>
+            </Grid>
+
+            <Frame x:Name="HubFrame" Grid.Row="1" Background="Transparent" Navigated="OnHubNavigated" />
+        </Grid>
+    </Grid>
+</Page>

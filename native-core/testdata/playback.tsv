@@ -1,0 +1,11 @@
+order	3	1	manual	2
+order	3	2	manual	-1
+order	3	2	ended	-1
+one	3	1	manual	2
+one	3	2	manual	0
+one	3	1	ended	1
+loop	3	2	ended	0
+loop	3	1	manual	2
+order	1	0	ended	-1
+one	1	0	ended	0
+shuffle	1	0	manual	0

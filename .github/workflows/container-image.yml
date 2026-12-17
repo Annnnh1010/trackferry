@@ -1,0 +1,50 @@
+# 打 tag 时构建镜像并推到 GHCR，NAS 上 pull 就行，不用在 NAS 上编译。
+# 镜像名故意写死小写：GHCR 不收大写，仓库名是 Annnnh1010/trackferry。
+name: Container image
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  image:
+    name: linux/amd64
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/annnnh1010/trackferry
+          tags: |
+            type=ref,event=tag
+            type=raw,value=latest
+
+      # GOPROXY 必须显式给：Dockerfile 的默认值是 goproxy.cn，GitHub 的机器连不上。
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          build-args: |
+            GOPROXY=https://proxy.golang.org,direct
+            COMMIT=${{ github.sha }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

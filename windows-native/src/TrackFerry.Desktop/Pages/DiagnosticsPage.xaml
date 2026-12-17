@@ -1,0 +1,86 @@
+<Page
+    x:Class="TrackFerry.Desktop.Pages.DiagnosticsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:TrackFerry.Desktop.Controls"
+    Background="Transparent">
+
+    <!-- 诊断日志：和安卓端同一套内容，出问题时一键复制或导出给我们 -->
+    <Grid Padding="32,8,32,116" RowSpacing="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Spacing="4" VerticalAlignment="Center">
+                <TextBlock Text="诊断日志" FontSize="22" FontWeight="Bold" Foreground="{ThemeResource TfInkBrush}" />
+                <TextBlock x:Name="SummaryText" Text="记录闪退、播放和网络报错，不含账号密码" FontSize="12" Foreground="{ThemeResource TfInk2Brush}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <Button Style="{StaticResource TfPrimaryButtonStyle}" Click="OnExportClick" Padding="14,7">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <controls:MorphIcon Kind="Download" Size="14" />
+                        <TextBlock Text="导出文件" FontSize="13" />
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource TfSecondaryButtonStyle}" Click="OnMarkClick" Padding="14,7" ToolTipService.ToolTip="听到或看到问题的当下点一下，把这一刻的播放状态记进日志">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <controls:MorphIcon Kind="Mark" Size="14" />
+                        <TextBlock Text="记录此刻" FontSize="13" />
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource TfSecondaryButtonStyle}" Click="OnOpenFolderClick" Padding="14,7">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <controls:MorphIcon Kind="Folder" Size="14" />
+                        <TextBlock Text="打开所在文件夹" FontSize="13" />
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource TfSecondaryButtonStyle}" Click="OnClearClick" Padding="14,7">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <controls:MorphIcon Kind="Delete" Size="14" />
+                        <TextBlock Text="清空" FontSize="13" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- 上次闪退：有才显示，点开看完整堆栈 -->
+        <Border x:Name="CrashCard" Grid.Row="1" Visibility="Collapsed" CornerRadius="14" Padding="18,14"
+                Background="{ThemeResource TfElevatedBrush}" BorderBrush="{ThemeResource TfBadBrush}" BorderThickness="1">
+            <StackPanel Spacing="8">
+                <Grid>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xE7BA;" FontSize="14" Foreground="{ThemeResource TfBadBrush}" />
+                        <TextBlock Text="上次闪退" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource TfInkBrush}" />
+                        <TextBlock x:Name="CrashHeadText" FontSize="12" Foreground="{ThemeResource TfInk2Brush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="520" />
+                    </StackPanel>
+                    <HyperlinkButton x:Name="CrashToggle" HorizontalAlignment="Right" Padding="6,2" Click="OnCrashToggleClick" Foreground="{ThemeResource TfStoneBrush}">
+                        <TextBlock x:Name="CrashToggleText" Text="展开" FontSize="12" />
+                    </HyperlinkButton>
+                </Grid>
+                <TextBlock x:Name="CrashBodyText" Visibility="Collapsed" FontFamily="Consolas" FontSize="12" TextWrapping="Wrap" IsTextSelectionEnabled="True" Foreground="{ThemeResource TfInk2Brush}" />
+            </StackPanel>
+        </Border>
+
+        <Border Grid.Row="2" CornerRadius="14" Background="{ThemeResource TfElevatedBrush}" BorderBrush="{ThemeResource TfLineBrush}" BorderThickness="1">
+            <Grid>
+                <ListView x:Name="EntryList" SelectionMode="None" Padding="0,6" IsItemClickEnabled="False">
+                    <ListView.ItemContainerStyle>
+                        <Style TargetType="ListViewItem">
+                            <Setter Property="Padding" Value="16,6" />
+                            <Setter Property="MinHeight" Value="0" />
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        </Style>
+                    </ListView.ItemContainerStyle>
+                </ListView>
+                <TextBlock x:Name="EmptyText" Text="暂无记录" FontSize="13" Foreground="{ThemeResource TfInk3Brush}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,40" Visibility="Collapsed" />
+            </Grid>
+        </Border>
+    </Grid>
+</Page>

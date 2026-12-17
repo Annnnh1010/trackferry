@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# Last gate before anything leaves this machine: messages, tests, and the release rules for tags.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+zero=0000000000000000000000000000000000000000
+remote="${1:-origin}"
+tested=
+native_checked=
+while read -r _ sha ref old; do
+  case "$ref" in
+    refs/tags/v*)
+      tag="${ref#refs/tags/}"
+      [ "$sha" != "$zero" ] || { echo "✗ 不能删除已发布的标签 $tag" >&2; exit 1; }
+      [ "$old" = "$zero" ] || { echo "✗ 不能移动已发布的标签 $tag" >&2; exit 1; }
+      [ "$(git cat-file -t "$sha")" = tag ] || { echo "✗ $tag 要用带说明的标签：git tag -a" >&2; exit 1; }
+      [ "$(git rev-parse "$sha^{commit}")" = "$(git rev-parse HEAD)" ] || { echo "✗ 请先切到 $tag 所在的提交" >&2; exit 1; }
+      scripts/check-release.sh "$tag"
+      ;;
+    refs/heads/main)
+      [ "$sha" != "$zero" ] || { echo "✗ 不能删除 main" >&2; exit 1; }
+      if [ "$old" != "$zero" ] && ! git merge-base --is-ancestor "$old" "$sha"; then echo "✗ main 不能强制推送" >&2; exit 1; fi
+      ;;
+  esac
+  [ "$sha" != "$zero" ] || continue
+  if [ "$old" != "$zero" ] && git cat-file -e "$old" 2>/dev/null; then
+    node scripts/check-commits.mjs "$old..$sha"
+    changed="$(git diff --name-only "$old" "$sha")"
+  else
+    node scripts/check-commits.mjs "$sha" --not --remotes="$remote"
+    changed="$(git log --name-only --format= "$sha" --not --remotes="$remote")"
+  fi
+  if grep -Eq '^(native-core/|windows-native/|android-native/|android-tv/|web/src/(lyrics|playlist|playback|here|api|handoff|tv)\.ts|web/tests/sharedPlayback|scripts/(.*native|publish|release|hooks/)|internal/(api|lists|tv|names|update)/|docs/openapi-client-v1.yaml|\.github/workflows/)' <<< "$changed"; then
+    revision="$(git rev-parse "$sha^{commit}")"
+    if [ "$native_checked" != "$revision" ] &&
+       { git cat-file -e "$revision:scripts/check-native.sh" 2>/dev/null || git cat-file -e "$old:scripts/check-native.sh" 2>/dev/null; }; then
+      python3 scripts/check-native.py --revision "$revision"
+      native_checked="$revision"
+    fi
+  fi
+  # 网页界面、设计基准或演示数据动了：实测布局、截图和基准比，原生端以 spec.json 为准
+  if [ -z "${parity:-}" ] && printf '%s\n' "$changed" | grep -Eq '^(web/src/|web/index\.html|design/|cmd/demo/)'; then
+    parity=1
+    echo "核对设计基准…"
+    node design/parity/parity.mjs all || { echo "✗ 网页和设计基准对不上，见上面；有意改的用 --write 更新基准并提交" >&2; exit 1; }
+  fi
+  if [ -z "$tested" ]; then
+    tested=1
+    echo "测试中…"
+    go vet ./... && go test ./... >/dev/null || { echo "✗ Go 测试没有通过：go test ./..." >&2; exit 1; }
+    (cd web && npm run --silent typecheck && npm test --silent >/dev/null) || { echo "✗ 管理页检查没有通过：cd web && npm test" >&2; exit 1; }
+  fi
+done

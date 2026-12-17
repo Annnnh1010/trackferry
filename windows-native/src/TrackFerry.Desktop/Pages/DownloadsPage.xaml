@@ -1,0 +1,91 @@
+<Page
+    x:Class="TrackFerry.Desktop.Pages.DownloadsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:models="using:TrackFerry.CoreBridge.Models"
+    Background="Transparent">
+
+    <Grid Padding="32,10,32,0" RowSpacing="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid>
+            <StackPanel Spacing="4">
+                <TextBlock Text="本机下载与缓存" FontSize="26" FontWeight="Bold" Foreground="{ThemeResource TfInkBrush}" />
+                <TextBlock Text="清理播放缓存会保留已下载的歌曲" FontSize="13" Foreground="{ThemeResource TfInk2Brush}" />
+            </StackPanel>
+            <Button HorizontalAlignment="Right" VerticalAlignment="Center" Content="清理播放缓存" Click="OnClearCacheClick" />
+        </Grid>
+
+        <!-- 缓存池容量状态卡 -->
+        <Border
+            Grid.Row="1"
+            Padding="18"
+            CornerRadius="14"
+            Background="{ThemeResource TfElevatedBrush}"
+            BorderBrush="{ThemeResource TfLineBrush}"
+            BorderThickness="1">
+            <StackPanel Spacing="10">
+                <Grid>
+                    <TextBlock x:Name="CacheUsageText" Text="已使用 1.42 GB / 8.0 GB · 共 6 首已缓存" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource TfInkBrush}" />
+                    <ToggleSwitch
+                        x:Name="WifiOnlySwitch"
+                        HorizontalAlignment="Right"
+                        Header=""
+                        OnContent="仅局域网/Wi-Fi 下载无损"
+                        OffContent="允许任意网络下载无损"
+                        Toggled="OnWifiOnlyToggled" />
+                </Grid>
+                <ProgressBar x:Name="CacheUsageBar" Minimum="0" Maximum="100" Value="18" Height="6" Foreground="{ThemeResource TfStoneBrush}" />
+                <TextBlock Text="保存位置" FontWeight="SemiBold" />
+                <Grid ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="MediaPathText" TextWrapping="Wrap" IsTextSelectionEnabled="True" VerticalAlignment="Center" Foreground="{ThemeResource TfInk2Brush}" />
+                    <Button Grid.Column="1" Content="更改位置" Click="OnChooseFolder" />
+                    <Button Grid.Column="2" Content="恢复默认" Click="OnResetFolder" />
+                </Grid>
+                <TextBlock Text="更改后，新下载和播放缓存放在所选目录的 TrackFerry 文件夹中。原有下载留在原处，仍可播放。" TextWrapping="Wrap" FontSize="12" Foreground="{ThemeResource TfInk2Brush}" />
+            </StackPanel>
+        </Border>
+
+        <!-- 下载任务列表 -->
+        <ListView x:Name="DownloadsListView" Grid.Row="2" SelectionMode="None">
+            <ListView.Footer>
+                <Border Height="116" />
+            </ListView.Footer>
+            <ListView.ItemTemplate>
+                <DataTemplate x:DataType="models:DownloadTaskItem">
+                    <Border
+                        Margin="0,4"
+                        Padding="14,12"
+                        CornerRadius="12"
+                        Background="{ThemeResource TfElevatedBrush}"
+                        BorderBrush="{ThemeResource TfLineBrush}"
+                        BorderThickness="1">
+                        <Grid ColumnSpacing="14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="180" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Spacing="3">
+                                <TextBlock Text="{x:Bind Title}" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource TfInkBrush}" />
+                                <TextBlock Text="{x:Bind ArtistName}" FontSize="12" Foreground="{ThemeResource TfInk2Brush}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+                                <TextBlock Text="{x:Bind StatusLabel}" FontSize="12" HorizontalAlignment="Right" Foreground="{ThemeResource TfStoneBrush}" />
+                                <ProgressBar Minimum="0" Maximum="1" Value="{x:Bind Progress}" Foreground="{ThemeResource TfStoneBrush}" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+    </Grid>
+</Page>

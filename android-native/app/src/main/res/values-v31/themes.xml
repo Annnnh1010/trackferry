@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.TrackFerry" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@drawable/splash_launch_bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:enforceNavigationBarContrast">false</item>
+        <item name="android:windowSplashScreenBackground">#07171D</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_fish_icon</item>
+    </style>
+</resources>

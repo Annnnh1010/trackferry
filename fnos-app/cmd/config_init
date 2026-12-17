@@ -1,0 +1,32 @@
+#!/bin/bash
+# 检查向导里填的缓存目录。留空合法：缓存就放在应用自己的数据目录里。
+
+say() { [ -z "${TRIM_TEMP_LOGFILE:-}" ] || echo "$*" > "${TRIM_TEMP_LOGFILE}"; exit 1; }
+
+p="$(printf '%s' "${wizard_cache_dir:-}" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+while [ "${p}" != "${p%/}" ] && [ "${p}" != "/" ]; do p="${p%/}"; done
+[ -n "${p}" ] || exit 0
+
+case "${p}" in
+    /*) ;;
+    *) say "缓存目录要写完整路径，以 / 开头，例如 /vol1/1000/Cache/trackferry。" ;;
+esac
+case "/${p}/" in
+    */../* | */./*) say "缓存目录里不能有 . 或 ..：「${p}」。" ;;
+esac
+case "${p}" in
+    / | /vol[0-9]* )
+        # 存储空间的根目录本身不行，里面的文件夹可以。
+        case "${p}" in /vol[0-9]*/*) ;; *) say "不能直接用「${p}」，在里面建一个文件夹，例如 ${p%/}/Cache/trackferry。" ;; esac
+        ;;
+esac
+case "${p}" in
+    /bin* | /boot* | /dev* | /etc* | /lib* | /proc* | /root* | /run* | /sbin* | /sys* | /tmp* | /usr* | /var*)
+        say "「${p}」是系统目录，缓存请放到存储空间里，例如 /vol1/1000/Cache/trackferry。"
+        ;;
+esac
+[ -z "${TRIM_PKGVAR:-}" ] || case "${p}/" in
+    "${TRIM_PKGVAR}"/*) say "缓存目录不能放在应用自己的数据目录里面：那里本来就是缓存的默认位置，留空即可。" ;;
+esac
+
+exit 0

@@ -1,0 +1,77 @@
+{
+  "说明": "原生端写死的颜色与尺寸数量基线，只许减不许增。由 literals.mjs --write 生成。",
+  "total": {
+    "color": 120,
+    "dim": 751
+  },
+  "files": {
+    "android-native/app/src/main/java/com/trackferry/nativeapp/data/SandboxRepository.kt": {
+      "color": 36,
+      "dim": 0
+    },
+    "android-native/app/src/main/java/com/trackferry/nativeapp/design/Icons.kt": {
+      "color": 0,
+      "dim": 4
+    },
+    "android-native/app/src/main/java/com/trackferry/nativeapp/design/JellyPhysics.kt": {
+      "color": 2,
+      "dim": 1
+    },
+    "android-native/app/src/main/java/com/trackferry/nativeapp/design/LiquidGlass.kt": {
+      "color": 0,
+      "dim": 18
+    },
+    "android-native/app/src/main/java/com/trackferry/nativeapp/design/TfSlider.kt": {
+      "color": 0,
+      "dim": 5
+    },
+    "android-native/app/src/main/java/com/trackferry/nativeapp/network/ClientApiService.kt": {
+      "color": 24,
+      "dim": 0
+    },
+    "android-native/app/src/main/java/com/trackferry/nativeapp/stage/FishProgressBar.kt": {
+      "color": 0,
+      "dim": 6
+    },
+    "android-native/app/src/main/java/com/trackferry/nativeapp/stage/SpectrumOverlay.kt": {
+      "color": 0,
+      "dim": 2
+    },
+    "android-native/app/src/main/java/com/trackferry/nativeapp/ui/ChartsScreen.kt": {
+      "color": 0,
+      "dim": 30
+    },
+    "android-native/app/src/main/java/com/trackferry/nativeapp/ui/HomeScreen.kt": {
+      "color": 8,
+      "dim": 58
+    },
+    "android-native/app/src/main/java/com/trackferry/nativeapp/ui/LibraryScreen.kt": {
+      "color": 3,
+      "dim": 101
+    },
+    "android-native/app/src/main/java/com/trackferry/nativeapp/ui/MainApp.kt": {
+      "color": 0,
+      "dim": 2
+    },
+    "android-native/app/src/main/java/com/trackferry/nativeapp/ui/MoreScreen.kt": {
+      "color": 0,
+      "dim": 21
+    },
+    "android-native/app/src/main/java/com/trackferry/nativeapp/ui/MoreSubPages.kt": {
+      "color": 20,
+      "dim": 246
+    },
+    "android-native/app/src/main/java/com/trackferry/nativeapp/ui/SearchScreen.kt": {
+      "color": 0,
+      "dim": 61
+    },
+    "android-native/app/src/main/java/com/trackferry/nativeapp/ui/Sheets.kt": {
+      "color": 12,
+      "dim": 174
+    },
+    "android-native/app/src/main/java/com/trackferry/nativeapp/widget/TrackFerryWidgets.kt": {
+      "color": 15,
+      "dim": 22
+    }
+  }
+}

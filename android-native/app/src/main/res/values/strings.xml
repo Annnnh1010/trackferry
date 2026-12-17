@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TrackFerry</string>
+    <string name="experience_shortcut_short">使用模式</string>
+    <string name="experience_shortcut_long">选择 TrackFerry 使用模式</string>
+    <string name="widget_mini_label">TrackFerry 迷你播控 (4×1)</string>
+    <string name="widget_lyric_label">TrackFerry 封面歌词 (4×2)</string>
+</resources>

@@ -1,0 +1,54 @@
+<Page
+    x:Class="TrackFerry.Desktop.Pages.TvCastPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Background="Transparent">
+
+    <Grid Padding="32,10,32,0" RowSpacing="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid>
+            <StackPanel Spacing="3">
+                <TextBlock Text="电视和投放" FontSize="26" FontWeight="Bold" Foreground="{ThemeResource TfInkBrush}" />
+                <TextBlock x:Name="TvFeedbackText" Text="配对并遥控 Android TV 客户端，或管理局域网 DLNA / Chromecast 投放设备" FontSize="12.5" Foreground="{ThemeResource TfInk2Brush}" />
+            </StackPanel>
+            <Button Style="{StaticResource TfSecondaryButtonStyle}" Content="重新扫描" Click="OnRescanClick" HorizontalAlignment="Right" VerticalAlignment="Center" />
+        </Grid>
+
+        <ScrollViewer Grid.Row="1">
+            <StackPanel Spacing="18" Padding="0,0,6,116">
+                <!-- Android TV 配对输入栏 -->
+                <Border x:Name="PairPanel" CornerRadius="16" Background="{ThemeResource TfElevatedBrush}" BorderBrush="{ThemeResource TfLineBrush}" BorderThickness="1" Padding="18,14">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="配对新 Android TV" FontSize="15.5" FontWeight="SemiBold" />
+                        <Grid ColumnSpacing="10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="180" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="PairCodeBox" PlaceholderText="电视端 6 位配对码" />
+                            <TextBox x:Name="TvAliasBox" Grid.Column="1" PlaceholderText="设备备注名称，例如：客厅 Sony OLED" />
+                            <Button Style="{StaticResource TfPrimaryButtonStyle}" Grid.Column="2" Content="确认配对" Click="OnPairTvClick" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- 已配对 Android TV 列表 -->
+                <StackPanel Spacing="10">
+                    <TextBlock Text="已配对的 Android TV" FontSize="16" FontWeight="SemiBold" />
+                    <StackPanel x:Name="TvListStack" Spacing="10" />
+                </StackPanel>
+
+                <!-- DLNA / Chromecast 局域网设备 -->
+                <StackPanel Spacing="10">
+                    <TextBlock Text="局域网 DLNA / Chromecast 投放设备" FontSize="16" FontWeight="SemiBold" />
+                    <StackPanel x:Name="CastListStack" Spacing="10" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Page>

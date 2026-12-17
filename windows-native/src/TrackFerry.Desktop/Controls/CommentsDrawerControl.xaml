@@ -1,0 +1,123 @@
+<UserControl
+    x:Class="TrackFerry.Desktop.Controls.CommentsDrawerControl"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:TrackFerry.Desktop.Controls"
+    Visibility="Collapsed">
+
+    <Grid>
+        <!-- 半透明背景遮罩：点击任意空白处立刻关闭 -->
+        <Border
+            x:Name="BackdropOverlay"
+            Background="{ThemeResource TfScrimBrush}"
+            Tapped="OnBackdropTapped" />
+
+        <!-- 右侧 440px 圆角抽屉（1:1 对齐 Web comments.css .talk-sheet） -->
+        <Border
+            x:Name="DrawerCard"
+            Width="440"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Stretch"
+            Margin="16,46,14,14"
+            Style="{StaticResource TfSheetSurface}"
+            Padding="24,20,24,18">
+            <Grid RowSpacing="12">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!-- 顶部标题栏 + 显眼关闭按钮 -->
+                <Grid>
+                    <TextBlock
+                        Text="热评"
+                        FontSize="19"
+                        FontWeight="Bold"
+                        VerticalAlignment="Center"
+                        Foreground="{ThemeResource TfInkBrush}" />
+                    <Button
+                        x:Name="CloseBtn"
+                        Click="OnCloseClick"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        Width="34"
+                        Height="34"
+                        Padding="0"
+                        CornerRadius="17"
+                        Background="{ThemeResource TfBgBrush}"
+                        BorderBrush="{ThemeResource TfLineBrush}"
+                        BorderThickness="1"
+                        ToolTipService.ToolTip="关闭 (Esc)">
+                        <controls:MorphIcon Kind="Close" Size="12" Foreground="{ThemeResource TfInkBrush}" />
+                    </Button>
+                </Grid>
+
+                <!-- 歌名 + 歌手 + 来源与条数（1:1 Web TalkSheet .talk-song / .talk-src） -->
+                <StackPanel Grid.Row="1" Spacing="4">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <TextBlock
+                            x:Name="SongTitleText"
+                            Text=""
+                            FontSize="16"
+                            FontWeight="SemiBold"
+                            MaxWidth="260"
+                            TextTrimming="CharacterEllipsis"
+                            Foreground="{ThemeResource TfInkBrush}" />
+                        <TextBlock
+                            x:Name="SongArtistText"
+                            Text=""
+                            FontSize="13.5"
+                            VerticalAlignment="Bottom"
+                            TextTrimming="CharacterEllipsis"
+                            Foreground="{ThemeResource TfInk2Brush}" />
+                    </StackPanel>
+                    <TextBlock
+                        x:Name="SourceSummaryText"
+                        Text="网易云"
+                        FontSize="12"
+                        Foreground="{ThemeResource TfInk3Brush}" />
+                </StackPanel>
+
+                <!-- 分段切换：热评 / 最新（1:1 Web Segments） -->
+                <Border
+                    Grid.Row="2"
+                    HorizontalAlignment="Left"
+                    CornerRadius="12"
+                    Background="{ThemeResource TfBgBrush}"
+                    BorderBrush="{ThemeResource TfLineBrush}"
+                    BorderThickness="1"
+                    Padding="3">
+                    <StackPanel Orientation="Horizontal" Spacing="2">
+                        <Button
+                            x:Name="TabHotBtn"
+                            Content="热评"
+                            Click="OnTabHotClick"
+                            CornerRadius="9"
+                            Padding="16,5"
+                            FontSize="12.5"
+                            BorderThickness="0" />
+                        <Button
+                            x:Name="TabNewBtn"
+                            Content="最新"
+                            Click="OnTabNewClick"
+                            CornerRadius="9"
+                            Padding="16,5"
+                            FontSize="12.5"
+                            BorderThickness="0" />
+                    </StackPanel>
+                </Border>
+
+                <!-- 只读评论滚动流 -->
+                <ScrollViewer
+                    x:Name="CommentsScroller"
+                    Grid.Row="3"
+                    VerticalScrollBarVisibility="Auto"
+                    Padding="0,0,6,0">
+                    <StackPanel x:Name="CommentsListStack" Spacing="0" />
+                </ScrollViewer>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

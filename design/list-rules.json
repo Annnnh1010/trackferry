@@ -1,0 +1,115 @@
+{
+  "about": "播放列表在各端的唯一规则：音箱、电视、网页、手机、Windows 显示和续歌都按这里。改数值只改这里，再运行 python3 design/generate_list_rules.py。",
+  "rules": {
+    "page": {
+      "value": 60,
+      "about": "「接下来」一次显示多少首，点「更多」再加这么多"
+    },
+    "library_page": {
+      "value": 50,
+      "about": "「全部歌曲」一页多少首，各端一样"
+    },
+    "follow": {
+      "value": 500,
+      "about": "单曲开播时一次跟上多少首随机歌；之后按播放模式往下放，不再零碎续加"
+    },
+    "push_most": {
+      "value": 200,
+      "about": "把不在曲库里的一串在线歌推到音箱或电视时，从选中那首起最多带多少首"
+    },
+    "max_queue": {
+      "value": 20000,
+      "about": "一个播放列表最多多少首"
+    }
+  },
+  "wrap_modes": [
+    "loop"
+  ],
+  "wrap_about": "「接下来」先列当前之后的歌；只有列表循环时，才把当前之前的歌接在后面。随机放完一轮会重新打乱，所以不接。",
+  "shuffle_about": "随机是把列表真打乱，不是播放时跳着放：打开随机时当前这首排第一、其余随机；关掉随机回到打乱前的顺序（随机时插进来的歌跟在它前一首后面）；换到单曲循环不动顺序；随机模式下放一张新列表，点的那首先放、其余打乱；放到最后一首再往下，整张重新打乱，刚放完的排第一，接着放第二首。所以「接下来」就是真正要放的顺序。实现：native-core 的队列（安卓、Windows）、internal/takeover（音箱）、internal/cast（投屏）、web/src/playlist.ts、android-tv TvOrder.kt。",
+  "cases": [
+    {
+      "count": 0,
+      "pos": 0,
+      "mode": "loop",
+      "want": []
+    },
+    {
+      "count": 1,
+      "pos": 0,
+      "mode": "loop",
+      "want": []
+    },
+    {
+      "count": 5,
+      "pos": 2,
+      "mode": "loop",
+      "want": [
+        3,
+        4,
+        0,
+        1
+      ]
+    },
+    {
+      "count": 5,
+      "pos": 2,
+      "mode": "shuffle",
+      "want": [
+        3,
+        4
+      ]
+    },
+    {
+      "count": 5,
+      "pos": 2,
+      "mode": "one",
+      "want": [
+        3,
+        4
+      ]
+    },
+    {
+      "count": 5,
+      "pos": 2,
+      "mode": "order",
+      "want": [
+        3,
+        4
+      ]
+    },
+    {
+      "count": 5,
+      "pos": 4,
+      "mode": "loop",
+      "want": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "count": 5,
+      "pos": 4,
+      "mode": "order",
+      "want": []
+    },
+    {
+      "count": 3,
+      "pos": -1,
+      "mode": "loop",
+      "want": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "count": 3,
+      "pos": 7,
+      "mode": "loop",
+      "want": []
+    }
+  ]
+}

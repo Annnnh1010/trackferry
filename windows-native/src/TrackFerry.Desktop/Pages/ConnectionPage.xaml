@@ -1,0 +1,73 @@
+<Page
+    x:Class="TrackFerry.Desktop.Pages.ConnectionPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:models="using:TrackFerry.CoreBridge.Models"
+    Background="Transparent">
+
+    <!-- 登录 TrackFerry：没有有效令牌时整窗显示（主界面的侧栏和播放条都不出现），也从「更多 → 连接服务器」进入换服务器 -->
+    <ScrollViewer x:Name="ConnectionScroll" VerticalScrollBarVisibility="Auto">
+        <Grid x:Name="ConnectionContentGrid" Padding="24,24,24,28">
+            <StackPanel MaxWidth="440" Spacing="18" HorizontalAlignment="Stretch" VerticalAlignment="Center">
+                <StackPanel Spacing="10" HorizontalAlignment="Center">
+                    <Border Width="56" Height="56" CornerRadius="18" Background="{ThemeResource TfElevatedBrush}" BorderBrush="{ThemeResource TfLineBrush}" BorderThickness="1" Padding="8" HorizontalAlignment="Center">
+                        <Image x:Name="BrandImage" Stretch="Uniform" />
+                    </Border>
+                    <TextBlock x:Name="TitleText" Text="登录 TrackFerry" FontSize="26" FontWeight="Bold" HorizontalAlignment="Center" Foreground="{ThemeResource TfInkBrush}" />
+                    <TextBlock x:Name="SubtitleText" Text="连上家里的 TrackFerry 服务器" FontSize="13.5" HorizontalAlignment="Center" Foreground="{ThemeResource TfInk2Brush}" />
+                </StackPanel>
+
+                <Border Padding="24,22" CornerRadius="18" Background="{ThemeResource TfElevatedBrush}" BorderBrush="{ThemeResource TfLineBrush}" BorderThickness="1">
+                    <StackPanel Spacing="16">
+                        <!-- 局域网里找到的服务器：点一下填进地址 -->
+                        <StackPanel x:Name="FoundPanel" Spacing="6" Visibility="Collapsed">
+                            <TextBlock Text="在局域网里找到" FontSize="12.5" Foreground="{ThemeResource TfInk2Brush}" />
+                            <ListView x:Name="DiscoveredServersList" SelectionMode="Single" IsItemClickEnabled="True" ItemClick="OnDiscoveredServerClick" Padding="0">
+                                <ListView.ItemTemplate>
+                                    <DataTemplate x:DataType="models:DiscoveredServer">
+                                        <StackPanel Padding="4,8" Spacing="2">
+                                            <TextBlock Text="{x:Bind InstanceName}" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource TfInkBrush}" />
+                                            <TextBlock Text="{x:Bind LanUrl}" FontSize="12" Foreground="{ThemeResource TfInk3Brush}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListView.ItemTemplate>
+                            </ListView>
+                        </StackPanel>
+                        <StackPanel x:Name="SearchingPanel" Orientation="Horizontal" Spacing="8" Visibility="Collapsed">
+                            <ProgressRing IsActive="True" Width="14" Height="14" />
+                            <TextBlock Text="正在局域网里找服务器…" FontSize="12.5" Foreground="{ThemeResource TfInk2Brush}" />
+                        </StackPanel>
+
+                        <TextBox x:Name="LanUrlBox" Header="服务器地址" PlaceholderText="例如 http://192.168.1.10:18561" CornerRadius="10" LostFocus="OnAddressLostFocus" />
+                        <TextBox x:Name="UsernameBox" Header="用户名" PlaceholderText="各自的用户名；只有管理员时可不填" CornerRadius="10" />
+                        <PasswordBox x:Name="AdminPasswordBox" Header="密码" CornerRadius="10" KeyDown="OnPasswordKeyDown" />
+
+                        <HyperlinkButton x:Name="ShowWanBtn" Content="在外面也要用？填公网地址" Click="OnShowWanClick" Padding="0" FontSize="12.5" />
+                        <TextBox x:Name="WanUrlBox" Visibility="Collapsed" Header="公网地址（可选）" PlaceholderText="例如 https://music.example.com" CornerRadius="10" />
+
+                        <Button Style="{StaticResource TfPrimaryButtonStyle}" x:Name="LoginBtn" Click="OnConnectServerClick" HorizontalAlignment="Stretch">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <ProgressRing x:Name="LoginRing" IsActive="False" Visibility="Collapsed" Width="14" Height="14" Foreground="{ThemeResource TfBgBrush}" />
+                                <TextBlock x:Name="LoginBtnText" Text="登录" FontWeight="SemiBold" />
+                            </StackPanel>
+                        </Button>
+                        <TextBlock x:Name="ConnectionStatusText" FontSize="12.5" Foreground="{ThemeResource TfInk2Brush}" TextWrapping="Wrap" Visibility="Collapsed" />
+                        <HyperlinkButton x:Name="ExperienceIntent" Visibility="Collapsed" Click="OnModeIntent" Content="使用模式" />
+
+                        <!-- 服务器还没设管理密码：输入启动码并设置 -->
+                        <Border x:Name="SetupPasswordBanner" Visibility="Collapsed" CornerRadius="12" Background="{ThemeResource TfBgBrush}" BorderBrush="{ThemeResource TfStoneBrush}" BorderThickness="1" Padding="16,14">
+                            <StackPanel Spacing="12">
+                                <TextBlock Text="这台服务器还没设管理密码" FontSize="14.5" FontWeight="SemiBold" Foreground="{ThemeResource TfStoneBrush}" />
+                                <TextBlock Text="启动码在服务器的启动日志里。设好后这台电脑会直接登录。" FontSize="12.5" Foreground="{ThemeResource TfInk2Brush}" TextWrapping="Wrap" />
+                                <TextBox x:Name="SetupCodeBox" Header="启动码" PlaceholderText="例如 ABCD-2345" CornerRadius="10" />
+                                <PasswordBox x:Name="SetupPasswordBox" Header="管理密码（至少 8 位）" CornerRadius="10" />
+                                <PasswordBox x:Name="SetupConfirmPasswordBox" Header="再输一次" CornerRadius="10" />
+                                <Button Style="{StaticResource TfPrimaryButtonStyle}" Content="设置密码并登录" Click="OnSetupPasswordClick" HorizontalAlignment="Stretch" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Grid>
+    </ScrollViewer>
+</Page>

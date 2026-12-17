@@ -1,0 +1,100 @@
+<UserControl
+    x:Class="TrackFerry.Desktop.Controls.PlaylistSheetControl"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:TrackFerry.Desktop.Controls"
+    Visibility="Collapsed">
+
+    <Grid>
+        <!-- 半透明遮罩：点击即关 -->
+        <Border Background="{ThemeResource TfScrimBrush}" Tapped="OnBackdropTapped" />
+
+        <!-- 1:1 复刻 Web AddToSheet / NewList 居中高质感弹窗 -->
+        <Border
+            x:Name="SheetCard"
+            Width="440"
+            MaxHeight="600"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Style="{StaticResource TfSheetSurface}"
+            Padding="24,20,24,22">
+            <Grid RowSpacing="14">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!-- 标题 + 关闭 -->
+                <Grid>
+                    <TextBlock
+                        x:Name="SheetTitleText"
+                        Text="加入歌单"
+                        FontSize="18"
+                        FontWeight="Bold"
+                        VerticalAlignment="Center"
+                        MaxWidth="340"
+                        TextTrimming="CharacterEllipsis"
+                        Foreground="{ThemeResource TfInkBrush}" />
+                    <Button
+                        Click="OnCloseClick"
+                        HorizontalAlignment="Right"
+                        Width="32"
+                        Height="32"
+                        Padding="0"
+                        CornerRadius="16"
+                        Background="{ThemeResource TfBgBrush}"
+                        BorderBrush="{ThemeResource TfLineBrush}"
+                        BorderThickness="1"
+                        ToolTipService.ToolTip="关闭 (Esc)">
+                        <controls:MorphIcon Kind="Close" Size="12" Foreground="{ThemeResource TfInkBrush}" />
+                    </Button>
+                </Grid>
+
+                <!-- 在线曲目提示语 + 来源筛选胶囊（1:1 Web ListSourcePicker） -->
+                <StackPanel x:Name="PickerHeaderStack" Grid.Row="1" Spacing="10">
+                    <TextBlock
+                        x:Name="OnlineNoteText"
+                        Text="选曲库服务器的歌单时，先经曲库服务器转存再加入。"
+                        FontSize="12"
+                        Foreground="{ThemeResource TfInk3Brush}"
+                        TextWrapping="Wrap"
+                        Visibility="Collapsed" />
+                    <ScrollViewer HorizontalScrollMode="Enabled" HorizontalScrollBarVisibility="Auto" VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled">
+                        <StackPanel x:Name="SourceFilterBar" Orientation="Horizontal" Spacing="6" />
+                    </ScrollViewer>
+                </StackPanel>
+
+                <!-- 视图 A：歌单选择列表（首项为「新建歌单 · 建好就把这首放进去」） -->
+                <ScrollViewer x:Name="PickListScroll" Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                    <StackPanel x:Name="PickListStack" Spacing="6" />
+                </ScrollViewer>
+
+                <!-- 视图 B：1:1 Web NewList 新建歌单表单（支持 TrackFerry 本地 / 飞牛音乐 / Navidrome） -->
+                <StackPanel x:Name="NewListForm" Grid.Row="2" Spacing="14" Visibility="Collapsed">
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="歌单名称" FontSize="12.5" FontWeight="SemiBold" Foreground="{ThemeResource TfInk2Brush}" />
+                        <TextBox
+                            x:Name="NewListNameBox"
+                            PlaceholderText="输入歌单名称"
+                            MaxLength="40"
+                            KeyDown="OnNewListNameKeyDown" />
+                    </StackPanel>
+
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="保存到" FontSize="12.5" FontWeight="SemiBold" Foreground="{ThemeResource TfInk2Brush}" />
+                        <Grid x:Name="NewListDestBar" ColumnSpacing="6" RowSpacing="6" />
+                        <TextBlock x:Name="NewListDestHint" Text="存在这台设备上，曲库的歌、在线的歌都能放；榜单存成歌单也用它。" FontSize="11.5" Foreground="{ThemeResource TfInk3Brush}" TextWrapping="Wrap" />
+                    </StackPanel>
+
+                    <TextBlock x:Name="NewListErrorText" Text="" FontSize="12" Foreground="{ThemeResource TfBadBrush}" Visibility="Collapsed" TextWrapping="Wrap" />
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10" Margin="0,6,0,0">
+                        <Button Content="取消" Click="OnCancelNewListClick" CornerRadius="11" Padding="16,7" Background="{ThemeResource TfBgBrush}" BorderBrush="{ThemeResource TfLineBrush}" BorderThickness="1" FontSize="12.5" />
+                        <Button Style="{StaticResource TfPrimaryButtonStyle}" x:Name="CreateListSubmitBtn" Content="创建歌单" Click="OnConfirmCreateListClick" FontSize="12.5" />
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

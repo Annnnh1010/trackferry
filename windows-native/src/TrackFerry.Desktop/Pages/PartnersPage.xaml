@@ -1,0 +1,222 @@
+<Page
+    x:Class="TrackFerry.Desktop.Pages.PartnersPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:TrackFerry.Desktop.Controls"
+    Background="Transparent">
+
+    <Grid>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="32" Padding="32,10,32,120" HorizontalAlignment="Stretch">
+                <!-- 1:1 Web Hero：HALL OF FERRY · 同路人 -->
+                <Border CornerRadius="24" Background="{ThemeResource TfElevatedBrush}" BorderBrush="{ThemeResource TfLineBrush}" BorderThickness="1" Padding="30,28">
+                    <Grid ColumnSpacing="28">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1.4*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Spacing="14" VerticalAlignment="Center">
+                            <TextBlock Text="HALL OF FERRY · 同路人" FontSize="11.5" FontWeight="Bold" CharacterSpacing="120" Foreground="{ThemeResource TfStoneBrush}" />
+                            <TextBlock Text="是他们，把 TrackFerry 渡向下一程。" FontSize="30" FontWeight="Bold" TextWrapping="Wrap" Foreground="{ThemeResource TfInkBrush}" />
+                            <TextBlock Text="每一笔心意都记在船上。名字按心意从多到少排，上船的先后也一直留着。" FontSize="13.5" Foreground="{ThemeResource TfInk2Brush}" TextWrapping="Wrap" />
+
+                            <StackPanel Orientation="Horizontal" Spacing="32" Margin="0,8,0,0">
+                                <StackPanel Spacing="2">
+                                    <TextBlock x:Name="StatRaisedText" Text="¥0" FontSize="24" FontWeight="Bold" Foreground="{ThemeResource TfStoneBrush}" />
+                                    <TextBlock Text="一起攒下" FontSize="11.5" Foreground="{ThemeResource TfInk3Brush}" />
+                                </StackPanel>
+                                <StackPanel Spacing="2">
+                                    <TextBlock x:Name="StatCountText" Text="0" FontSize="24" FontWeight="Bold" Foreground="{ThemeResource TfInkBrush}" />
+                                    <TextBlock Text="位同路人" FontSize="11.5" Foreground="{ThemeResource TfInk3Brush}" />
+                                </StackPanel>
+                                <StackPanel Spacing="2">
+                                    <TextBlock x:Name="StatUpdatedText" Text="—" FontSize="24" FontWeight="Bold" Foreground="{ThemeResource TfInkBrush}" />
+                                    <TextBlock Text="最近一笔" FontSize="11.5" Foreground="{ThemeResource TfInk3Brush}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- 右侧：品牌鱼徽 + 星轨环 -->
+                        <Grid Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center" Width="220" Height="220">
+                            <Ellipse Width="216" Height="216" Stroke="{ThemeResource TfLineBrush}" StrokeThickness="1" Opacity="0.7" />
+                            <Ellipse Width="162" Height="162" Stroke="{ThemeResource TfLineBrush}" StrokeThickness="1" Opacity="0.85" />
+                            <Ellipse Width="114" Height="114" Stroke="{ThemeResource TfStoneBrush}" StrokeThickness="1" Opacity="0.45" />
+                            <Image x:Name="BrandFishImage" Width="92" Height="92" Stretch="Uniform" />
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <!-- 下一程：赞赏档位（和网页关于页「下一程」同一份数据） -->
+                <StackPanel x:Name="VoyageSection" Spacing="16" Visibility="Collapsed">
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="下一程 · 原生客户端" FontSize="11.5" FontWeight="Bold" CharacterSpacing="120" Foreground="{ThemeResource TfStoneBrush}" />
+                        <TextBlock Text="安卓和 Windows 已经上船，下一站：iOS 与 Mac。" FontSize="22" FontWeight="Bold" TextWrapping="Wrap" Foreground="{ThemeResource TfInkBrush}" />
+                        <TextBlock x:Name="VoyageLead" FontSize="13.5" TextWrapping="Wrap" Foreground="{ThemeResource TfInk2Brush}" />
+                    </StackPanel>
+                    <Grid x:Name="VoyageRiver" Height="64" />
+                    <Grid x:Name="VoyageGoals" ColumnSpacing="16" />
+                </StackPanel>
+
+                <!-- 心意榜前三：最亮的三盏灯 -->
+                <StackPanel Spacing="14">
+                    <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Bottom">
+                        <TextBlock Text="心意榜" FontSize="20" FontWeight="Bold" Foreground="{ThemeResource TfInkBrush}" />
+                        <TextBlock Text="最亮的三盏灯" FontSize="12.5" Foreground="{ThemeResource TfInk3Brush}" VerticalAlignment="Bottom" Margin="0,0,0,2" />
+                    </StackPanel>
+
+                    <Grid x:Name="PodiumGrid" ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="1.15*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                    </Grid>
+                </StackPanel>
+
+                <!-- 光荣墙：搜索 + 按金额 / 按上船时间 + 全部同路人双列卡片 -->
+                <StackPanel Spacing="14">
+                    <Grid>
+                        <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                            <TextBlock Text="光荣墙" FontSize="20" FontWeight="Bold" Foreground="{ThemeResource TfInkBrush}" />
+                            <TextBlock x:Name="WallTotalHint" Text="一个不落" FontSize="12.5" Foreground="{ThemeResource TfInk3Brush}" VerticalAlignment="Bottom" Margin="0,0,0,2" />
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <TextBox x:Name="SearchPartnerBox" Width="196" PlaceholderText="找找自己" TextChanged="OnSearchPartnerChanged" />
+                            <Button Style="{StaticResource TfIconButtonStyle}" x:Name="SortAmountBtn" Content="按金额" Click="OnSortAmountClick" Padding="8,4" FontSize="12.5" />
+                            <Button Style="{StaticResource TfIconButtonStyle}" x:Name="SortBoardedBtn" Content="按上船时间" Click="OnSortBoardedClick" Padding="8,4" FontSize="12.5" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel x:Name="WallLeftCol" Spacing="10" />
+                        <StackPanel x:Name="WallRightCol" Grid.Column="1" Spacing="10" />
+                    </Grid>
+
+                    <!-- 同路人光荣墙分页条（超过单页 24 位自动出现） -->
+                    <Grid x:Name="WallPagerBar" Visibility="Collapsed" Margin="0,6,0,0">
+                        <StackPanel Orientation="Horizontal" Spacing="14" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Button Style="{StaticResource TfIconButtonStyle}" x:Name="WallPrevPageBtn" Content="上一页" Click="OnWallPrevPageClick" BorderBrush="{ThemeResource TfLineBrush}" Padding="14,6" FontSize="12.5" />
+                            <TextBlock x:Name="WallPageStatusText" Text="第 1 / 1 页" FontSize="12.5" Foreground="{ThemeResource TfInk2Brush}" VerticalAlignment="Center" />
+                            <Button Style="{StaticResource TfIconButtonStyle}" x:Name="WallNextPageBtn" Content="下一页" Click="OnWallNextPageClick" BorderBrush="{ThemeResource TfLineBrush}" Padding="14,6" FontSize="12.5" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+
+                <!-- 底部：下一个名字，可以是你。 + 上船扫码区 -->
+                <Border CornerRadius="22" Background="{ThemeResource TfElevatedBrush}" BorderBrush="{ThemeResource TfLineBrush}" BorderThickness="1" Padding="26,22">
+                    <StackPanel Spacing="18">
+                        <Grid>
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="下一个名字，可以是你。" FontSize="18" FontWeight="Bold" Foreground="{ThemeResource TfInkBrush}" />
+                                <TextBlock Text="扫码赞赏 · 留一句话 · 登船领取专属登船证" FontSize="12.5" Foreground="{ThemeResource TfInk3Brush}" />
+                            </StackPanel>
+                            <Button Style="{StaticResource TfPrimaryButtonStyle}" x:Name="JoinToggleBtn" Click="OnToggleJoinClick" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <controls:MorphIcon x:Name="JoinIcon" Kind="Favorite" Size="13" Active="False" />
+                                    <TextBlock x:Name="JoinToggleText" Text="上船" FontSize="13" FontWeight="SemiBold" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+
+                        <Grid x:Name="JoinTicketPanel" Visibility="Collapsed" ColumnSpacing="24" Padding="4,6,4,2">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Spacing="6" HorizontalAlignment="Center">
+                                <Border Width="168" Height="168" CornerRadius="14" Background="White" Padding="8" BorderBrush="{ThemeResource TfLineBrush}" BorderThickness="1">
+                                    <Image x:Name="WxQrImage" Stretch="Uniform" />
+                                </Border>
+                                <TextBlock Text="微信扫一扫" FontSize="12" Foreground="{ThemeResource TfInk3Brush}" HorizontalAlignment="Center" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" Spacing="12" VerticalAlignment="Center">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Text="1. 扫码赞赏" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource TfInkBrush}" />
+                                    <TextBlock Text="多少都是心意，不设门槛。赞赏满 ¥20 可凭单号自助进「微信老祖群」，和同好深聊音箱玩法、需求优先琢磨。" FontSize="12.5" Foreground="{ThemeResource TfInk2Brush}" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <StackPanel Spacing="2">
+                                    <TextBlock Text="2. 留一句话" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource TfInkBrush}" />
+                                    <TextBlock Text="想留在船上的名字和想说的话，写在赞赏留言里；忘了写也没关系，登船后随时能凭单号改。" FontSize="12.5" Foreground="{ThemeResource TfInk2Brush}" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <StackPanel Spacing="6">
+                                    <TextBlock Text="3. 登船与进群" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource TfInkBrush}" />
+                                    <TextBlock Text="记上之后你会出现在这面墙上，还有一张专属登船证；凭收款单号可改头像与留名，满 ¥20 直接领 7 天老祖群码，或先来 QQ 群 126231567 唠嗑。" FontSize="12.5" Foreground="{ThemeResource TfInk2Brush}" TextWrapping="Wrap" />
+                                    <StackPanel Orientation="Horizontal" Spacing="12">
+                                        <HyperlinkButton Content="老祖群 · 自助入群 / 修改名片 →" NavigateUri="https://tfapi.iuio.de/claim" Padding="0" FontSize="12.5" FontWeight="SemiBold" />
+                                        <HyperlinkButton Content="QQ 交流群一键加群 →" NavigateUri="https://qm.qq.com/q/BiVvUNeUiA" Padding="0" FontSize="12.5" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- 1:1 Web Pass：TRACKFERRY · 登船证弹窗（实底不透字，遮罩/× 必关） -->
+        <Grid x:Name="BoardingPassOverlay" Visibility="Collapsed">
+            <Border Background="{ThemeResource TfScrimBrush}" Tapped="OnClosePassTapped" />
+            <Border
+                Width="380"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Style="{StaticResource TfSheetSurface}"
+                Padding="26,22">
+                <StackPanel Spacing="14">
+                    <Grid>
+                        <TextBlock Text="TRACKFERRY · 登船证" FontSize="11.5" FontWeight="Bold" CharacterSpacing="100" Foreground="{ThemeResource TfStoneBrush}" VerticalAlignment="Center" />
+                        <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <TextBlock x:Name="PassNoText" Text="No.001" FontSize="12" Foreground="{ThemeResource TfInk3Brush}" VerticalAlignment="Center" />
+                            <Button Click="OnClosePassClick" ToolTipService.ToolTip="关闭登船证" Width="30" Height="30" Padding="0" CornerRadius="15" Background="{ThemeResource TfBgBrush}" BorderBrush="{ThemeResource TfLineBrush}" BorderThickness="1">
+                                <controls:MorphIcon Kind="Close" Size="11" Foreground="{ThemeResource TfInkBrush}" />
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+
+                    <Border x:Name="PassAvatarCircle" Width="88" Height="88" CornerRadius="44" HorizontalAlignment="Center" Margin="0,4,0,0">
+                        <TextBlock x:Name="PassAvatarInitial" Text="渡" FontSize="34" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+
+                    <StackPanel Spacing="4" HorizontalAlignment="Center">
+                        <TextBlock x:Name="PassNameText" Text="" FontSize="21" FontWeight="Bold" HorizontalAlignment="Center" Foreground="{ThemeResource TfInkBrush}" />
+                        <TextBlock x:Name="PassTagsText" Text="" FontSize="12" HorizontalAlignment="Center" Foreground="{ThemeResource TfStoneBrush}" />
+                    </StackPanel>
+
+                    <TextBlock x:Name="PassQuoteText" Text="" FontSize="13.5" FontStyle="Italic" TextWrapping="Wrap" TextAlignment="Center" Foreground="{ThemeResource TfInk2Brush}" Visibility="Collapsed" />
+
+                    <Border CornerRadius="14" Background="{ThemeResource TfBgBrush}" BorderBrush="{ThemeResource TfLineBrush}" BorderThickness="1" Padding="14,12">
+                        <Grid ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Spacing="2" HorizontalAlignment="Center">
+                                <TextBlock Text="累计心意" FontSize="11" Foreground="{ThemeResource TfInk3Brush}" HorizontalAlignment="Center" />
+                                <TextBlock x:Name="PassAmountText" Text="¥0" FontSize="15" FontWeight="Bold" Foreground="{ThemeResource TfStoneBrush}" HorizontalAlignment="Center" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="2" HorizontalAlignment="Center">
+                                <TextBlock Text="心意榜" FontSize="11" Foreground="{ThemeResource TfInk3Brush}" HorizontalAlignment="Center" />
+                                <TextBlock x:Name="PassRankText" Text="1" FontSize="15" FontWeight="Bold" Foreground="{ThemeResource TfInkBrush}" HorizontalAlignment="Center" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Spacing="2" HorizontalAlignment="Center">
+                                <TextBlock Text="上船" FontSize="11" Foreground="{ThemeResource TfInk3Brush}" HorizontalAlignment="Center" />
+                                <TextBlock x:Name="PassDateText" Text="—" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource TfInkBrush}" HorizontalAlignment="Center" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <TextBlock Text="这一程有你" FontSize="11.5" Foreground="{ThemeResource TfInk3Brush}" HorizontalAlignment="Center" Margin="0,4,0,0" />
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Page>

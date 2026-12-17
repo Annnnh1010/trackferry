@@ -1,0 +1,12 @@
+{
+  "viewport": { "width": 412, "height": 915 },
+  "scale": 2,
+  "tolerance": 0.004,
+  "pages": {
+    "home": { "ready": ".listen-idle b", "tags": ["listen.home.source", "listen.home.timer", "listen.home.history"] },
+    "search": { "ready": ".search-box", "tags": ["listen.search.history"], "mask": [".singers"] },
+    "library": { "ready": ".list-tile img.cover", "tags": ["listen.library.random"], "mask": [".shelf:has(.redraw)"] },
+    "more": { "ready": ".more-page", "tags": ["listen.more.settings"] },
+    "experience": { "ready": ".experience-sheet", "tags": ["listen.mode.local", "listen.mode.save"] }
+  }
+}
